@@ -11,6 +11,19 @@
 <meta property="og:description" content="Layanan desain dan pembangunan di Bloxburg: residential, café &amp; commercial, event spaces, dan custom builds.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css">
+<style>
+.rl{position:relative;z-index:2;width:min(40rem,calc(100% - 2.5rem));margin:0 auto;display:grid;gap:.8rem}
+.rl-item{padding:1.2rem 1.25rem;border-radius:1.2rem;background:#262626;border:1px solid rgba(245,237,227,.14);color:#F5EDE3}
+.rl-item[hidden],.rl-more[hidden]{display:none}
+.rl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.7rem}
+.rl-name{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.rl-role{font-size:.85rem;color:rgba(245,237,227,.65)}
+.rl-stars{flex:0 0 auto;color:#FFC94A;letter-spacing:.1em}
+.rl-stars span{opacity:.25}
+.rl-item p{font-size:1rem;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.rl-empty{text-align:center;color:rgba(245,237,227,.7)}
+.rl-more{position:relative;z-index:2;display:block;margin:1rem auto 0;padding:.8rem 1.6rem;border-radius:999px;border:1px solid rgba(245,237,227,.35);background:none;color:#F5EDE3;font:inherit;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -80,8 +93,8 @@
     <div class="wrap">
       <div class="sec-head"><h2>Reviews</h2><span class="no">(03)</span></div>
     </div>
-    <div class="rv-deck" id="rvDeck" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Review klien"></div>
-    <p class="rv-hint" id="rvHint">Geser kartu untuk melihat review lain</p>
+    <div class="rl" id="rvDeck"></div>
+    <button class="rl-more" id="rvMore" type="button" hidden></button>
     <button class="rv-write" id="rvWrite" type="button" data-open-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg><span>Tulis review</span></button>
   </section>
 
@@ -757,135 +770,25 @@ async function sbFetch(query, options) {
   } finally { clearTimeout(timer); }
 }
 
-// Reviews: tumpukan kartu acak, geser kartu paling atas untuk melihat kartu di bawahnya
+// Reviews: daftar ke bawah, 4 dulu lalu tombol lihat semua
 (async function () {
-  const deck = $("rvDeck"), hint = $("rvHint");
-  if (!deck) return;
+  const box = $("rvDeck"), more = $("rvMore");
+  if (!box) return;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>';
   let list = CONFIG.reviews || [];
   try {
     const res = await sbFetch("?select=name,rating,build,comment&approved=eq.true&order=created_at.desc&limit=30");
     list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment }));
   } catch (e) { console.warn(e); }
-  const items = list.map(r => Object.assign({ type: "review" }, r));
-  if (CONFIG.reviewCta) items.push({ type: "cta" });
-  const n = items.length;
-  if (!n) { deck.closest("section").hidden = true; return; }
-
-  // Kemiringan dan geseran acak, tapi tetap sama untuk tiap kartu
-  const rnd = i => { const x = Math.sin((i + 1) * 91.7) * 10000; return x - Math.floor(x); };
-  items.forEach((it, i) => {
-    let r = rnd(i) * 2 - 1;
-    if (Math.abs(r) < 0.35) r = r < 0 ? -0.35 : 0.35;
-    it.rot = r * 7;
-    it.ox = (rnd(i + 5) * 2 - 1) * 18;
-  });
-
-  const stars = v => Array.from({ length: 5 }, (_, k) => `<span class="${k < v ? "on" : "off"}">${STAR}</span>`).join("");
-  deck.innerHTML = items.map(it => it.type === "cta"
-    ? `<article class="rv-card cta" aria-label="Kirim review kamu"><div><h3>Giliran kamu</h3><p>Sudah pesan di R2 Studio? Ceritakan pengalamanmu bareng kami.</p></div><button class="rv-cta" type="button" data-open-review>Tulis review</button></article>`
-    : `<article class="rv-card" aria-label="Review dari ${esc(it.nama)}"><div class="rv-stars" role="img" aria-label="${it.bintang || 5} dari 5 bintang">${stars(it.bintang || 5)}</div><p class="rv-text">“${esc(it.teks)}”</p><div class="rv-by"><span class="rv-av" aria-hidden="true">${esc(it.nama.charAt(0).toUpperCase())}</span><div><div class="rv-name">${esc(it.nama)}</div><div class="rv-role">${esc(it.peran || "Klien R2 Studio")}</div></div></div></article>`).join("");
-  const cards = [...deck.children];
-  let order = items.map((_, i) => i), busy = false, cardW = 0;
-  hint.hidden = n < 2;
-
-  // Posisi kartu berdasarkan kedalamannya di tumpukan
-  const pose = (i, d) => {
-    const it = items[i];
-    if (d <= 0) return { x: 0, y: 0, r: it.rot * 0.3, s: 1, o: 1 };
-    if (d === 1) return { x: it.ox, y: 12, r: it.rot, s: 0.96, o: 1 };
-    if (d === 2) return { x: -it.ox * 0.8, y: 24, r: -it.rot * 0.9, s: 0.92, o: 1 };
-    return { x: -it.ox * 0.8, y: 24, r: -it.rot * 0.9, s: 0.92, o: 0 };
-  };
-  const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, r: a.r + (b.r - a.r) * t, s: a.s + (b.s - a.s) * t, o: a.o + (b.o - a.o) * t });
-  const put = (card, p, d) => {
-    card.style.transform = `translate3d(${p.x}px,${p.y}px,0) rotate(${p.r}deg) scale(${p.s})`;
-    card.style.opacity = p.o;
-    card.style.zIndex = String(20 - d);
-  };
-  // t = 0: tumpukan diam. t = 1: tiap kartu sudah naik satu tingkat (dipakai saat kartu atas digeser)
-  function layout(t, skipTop) {
-    order.forEach((i, d) => {
-      if (d === 0 && skipTop) return;
-      put(cards[i], d === 0 ? pose(i, 0) : mix(pose(i, d), pose(i, d - 1), t), d);
-    });
-  }
-  const settle = on => cards.forEach(c => c.classList.toggle("settle", on));
-
-  function measure() {
-    cards.forEach(c => { c.style.height = ""; });
-    const h = Math.max(...cards.map(c => c.offsetHeight));
-    cards.forEach(c => { c.style.height = h + "px"; });
-    deck.style.height = h + 44 + "px";
-    cardW = deck.clientWidth;
-  }
-
-  let sx = null, sy = 0, dx = 0, dy = 0, drag = false, moved = false, lx = 0, lt = 0, vel = 0, raf = 0;
-  function springBack() { settle(true); layout(0, false); }
-
-  function fling(dir) {
-    if (busy || n < 2) { springBack(); return; }
-    busy = true;
-    settle(true);
-    const i = order[0], top = cards[i];
-    top.style.transform = `translate3d(${dir * window.innerWidth * 0.95}px,${dy * 0.35 - 30}px,0) rotate(${dir * 26}deg)`;
-    top.style.opacity = "0";
-    layout(1, true);                       // kartu di bawahnya naik dan terungkap
-    setTimeout(() => {
-      order.push(order.shift());           // kartu yang terbang pindah ke belakang tumpukan
-      top.classList.remove("settle");
-      put(top, pose(i, n - 1), n - 1);
-      void top.offsetWidth;
-      settle(true);
-      busy = false;
-    }, reduceMotion ? 0 : 560);
-  }
-
-  deck.addEventListener("pointerdown", e => {
-    if (busy || e.button > 0) return;
-    sx = e.clientX; sy = e.clientY; dx = dy = 0; drag = false; moved = false; lx = e.clientX; lt = performance.now(); vel = 0;
-  });
-  deck.addEventListener("pointermove", e => {
-    if (sx === null) return;
-    dx = e.clientX - sx; dy = e.clientY - sy;
-    if (!drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
-      drag = true; moved = true; settle(false); deck.classList.add("drag"); deck.setPointerCapture(e.pointerId);
-    }
-    if (!drag) return;
-    const now = performance.now();
-    vel = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      const k = n < 2 ? 0.3 : 1, i = order[0];
-      cards[i].style.transform = `translate3d(${dx * k}px,${dy * 0.35 * k}px,0) rotate(${items[i].rot * 0.3 + dx * k * 0.07}deg)`;
-      layout(Math.min(1, Math.abs(dx) / (cardW * 0.6)), true);
-    });
-  });
-  function release() {
-    if (sx === null) return;
-    cancelAnimationFrame(raf);
-    const was = drag;
-    sx = null; drag = false; deck.classList.remove("drag");
-    if (was) {
-      const far = Math.abs(dx) > cardW * 0.28, fast = Math.abs(vel) > 0.5;
-      if (n > 1 && (far || fast)) fling(far ? Math.sign(dx) : Math.sign(vel)); else springBack();
-    }
-    setTimeout(() => { moved = false; }, 0);
-  }
-  deck.addEventListener("pointerup", release);
-  deck.addEventListener("pointercancel", release);
-  deck.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-  deck.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") { dy = 0; fling(-1); }
-    if (e.key === "ArrowRight") { dy = 0; fling(1); }
-  });
-
-  measure();
-  layout(0, false);
-  requestAnimationFrame(() => requestAnimationFrame(() => settle(true)));
-  window.addEventListener("resize", () => { measure(); layout(0, false); });
-  window.addEventListener("load", () => { measure(); layout(0, false); });
+  box.innerHTML = list.length ? list.map(r => `<article class="rl-item">
+    <div class="rl-top"><div><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${esc(r.peran || "Klien R2 Studio")}</div></div>
+    <div class="rl-stars" role="img" aria-label="${r.bintang} dari 5 bintang">${"★".repeat(r.bintang)}<span>${"★".repeat(5 - r.bintang)}</span></div></div>
+    <p>${esc(r.teks)}</p></article>`).join("") : '<p class="rl-empty">Belum ada review. Jadi yang pertama.</p>';
+  const rest = [...box.children].slice(4);
+  rest.forEach(el => { el.hidden = true; });
+  more.hidden = !rest.length;
+  more.textContent = "Lihat semua (" + list.length + ")";
+  more.addEventListener("click", () => { rest.forEach(el => { el.hidden = false; }); more.hidden = true; });
 })();
 
 // Form review: sheet muncul dari bawah, isi lalu kirim langsung ke Supabase
