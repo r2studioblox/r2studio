@@ -23,6 +23,13 @@
 .rl-item p{font-size:1rem;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
 .rl-empty{text-align:center;color:rgba(245,237,227,.7)}
 .rl-more{position:relative;z-index:2;display:block;margin:1rem auto 0;padding:.8rem 1.6rem;border-radius:999px;border:1px solid rgba(245,237,227,.35);background:none;color:#F5EDE3;font:inherit;font-weight:700;cursor:pointer}
+.rl-top{justify-content:flex-start;align-items:center}
+.rl-who{min-width:0;flex:1}
+.rl-stars{align-self:flex-start;font-size:.9rem}
+.rl-av{display:grid;place-items:center;flex:0 0 auto;width:2.9rem;height:2.9rem;border-radius:50%;overflow:hidden;background:#F5EDE3;color:#1C1C1C;font-weight:700}
+.rl-av img{width:100%;height:100%;object-fit:cover}
+.rb-row{display:flex;align-items:center;gap:.7rem}
+.rb-note{display:block;margin-top:.35rem;font-size:.82rem;color:rgba(245,237,227,.65)}
 </style>
 </head>
 <body>
@@ -190,6 +197,9 @@
       <button class="rvm-x" type="button" aria-label="Tutup" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
     </div>
     <label class="rvm-f"><span>Nama</span><input id="rvNama" type="text" autocomplete="name" maxlength="40"></label>
+    <label class="rvm-f"><span>Username Roblox (opsional)</span>
+      <span class="rb-row"><span class="rl-av" id="rvAv" aria-hidden="true">?</span><input id="rvUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20"></span>
+      <span class="rb-note" id="rvAvNote" role="status">Foto avatar dan username kamu akan terlihat publik.</span></label>
     <label class="rvm-f"><span>Bangunan yang kamu pesan</span><input id="rvBang" type="text" placeholder="Contoh: obby, cafe, rumah" maxlength="60"></label>
     <div class="rvm-f"><span id="rvRateL">Rating</span><div class="rvm-rate" id="rvStarsPick" role="radiogroup" aria-labelledby="rvRateL"></div></div>
     <label class="rvm-f"><span>Komentar</span><textarea id="rvKom" rows="4" maxlength="600" placeholder="Ceritakan pengalamanmu"></textarea></label>
@@ -770,6 +780,15 @@ async function sbFetch(query, options) {
   } finally { clearTimeout(timer); }
 }
 
+// Avatar Roblox lewat Edge Function "roblox-avatar" (Roblox tidak bisa dipanggil langsung dari browser)
+async function rbAvatars(names) {
+  const res = await fetch(SB_URL.replace("/rest/v1/reviews", "/functions/v1/super-service") + "?usernames=" + encodeURIComponent(names.join(",")), { headers: { apikey: SB_KEY } });
+  if (!res.ok) throw new Error("avatar " + res.status);
+  return res.json();   // { "username huruf kecil": "url foto" }
+}
+const rbValid = u => /^[A-Za-z0-9_]{3,20}$/.test(u);
+const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i; };
+
 // Reviews: daftar ke bawah, 4 dulu lalu tombol lihat semua
 (async function () {
   const box = $("rvDeck"), more = $("rvMore");
@@ -777,13 +796,17 @@ async function sbFetch(query, options) {
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   let list = CONFIG.reviews || [];
   try {
-    const res = await sbFetch("?select=name,rating,build,comment&approved=eq.true&order=created_at.desc&limit=30");
-    list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment }));
+    const res = await sbFetch("?select=name,rating,build,comment,roblox&approved=eq.true&order=created_at.desc&limit=30");
+    list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment, roblox: r.roblox }));
   } catch (e) { console.warn(e); }
   box.innerHTML = list.length ? list.map(r => `<article class="rl-item">
-    <div class="rl-top"><div><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${esc(r.peran || "Klien R2 Studio")}</div></div>
+    <div class="rl-top"><span class="rl-av" data-rb="${esc((r.roblox || "").toLowerCase())}" aria-hidden="true">${esc(r.nama.charAt(0).toUpperCase())}</span><div class="rl-who"><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${r.roblox ? "@" + esc(r.roblox) + ", " : ""}${esc(r.peran || "Klien R2 Studio")}</div></div>
     <div class="rl-stars" role="img" aria-label="${r.bintang} dari 5 bintang">${"★".repeat(r.bintang)}<span>${"★".repeat(5 - r.bintang)}</span></div></div>
     <p>${esc(r.teks)}</p></article>`).join("") : '<p class="rl-empty">Belum ada review. Jadi yang pertama.</p>';
+  const names = [...new Set(list.map(r => r.roblox).filter(u => u && rbValid(u)))];
+  if (names.length) rbAvatars(names).then(map => box.querySelectorAll("[data-rb]").forEach(el => {
+    if (map[el.dataset.rb]) el.replaceChildren(rbImg(map[el.dataset.rb]));
+  })).catch(e => console.warn(e));
   const rest = [...box.children].slice(4);
   rest.forEach(el => { el.hidden = true; });
   more.hidden = !rest.length;
@@ -825,16 +848,34 @@ async function sbFetch(query, options) {
     (!nama.value.trim() ? nama : !bang.value.trim() ? bang : kom).focus();
     return false;
   }
+  const user = $("rvUser"), av = $("rvAv"), avNote = $("rvAvNote");
+  const AV_NOTE = avNote.textContent;
+  let avTimer;
+  const resetAv = () => { av.textContent = "?"; avNote.textContent = AV_NOTE; };
+  user.addEventListener("input", () => {
+    clearTimeout(avTimer); resetAv(); err.textContent = "";
+    const u = user.value.trim().replace(/^@/, "");
+    if (!rbValid(u)) return;
+    avTimer = setTimeout(async () => {
+      try {
+        const url = (await rbAvatars([u]))[u.toLowerCase()];
+        if (user.value.trim().replace(/^@/, "") !== u) return;
+        if (url) av.replaceChildren(rbImg(url)); else avNote.textContent = "Username tidak ditemukan.";
+      } catch (e) { console.warn(e); avNote.textContent = "Preview belum bisa dimuat, review tetap bisa dikirim."; }
+    }, 600);
+  });
   send.addEventListener("click", async () => {
     if (send.disabled || !valid()) return;
+    const rb = user.value.trim().replace(/^@/, "");
+    if (rb && !rbValid(rb)) { err.textContent = "Username Roblox 3 sampai 20 karakter: huruf, angka, atau _."; user.focus(); return; }
     send.disabled = true; send.textContent = "Mengirim..."; note.textContent = NOTE;
     try {
       await sbFetch("", {
         method: "POST",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ name: nama.value.trim(), rating: rating, build: bang.value.trim(), comment: kom.value.trim() })
+        body: JSON.stringify({ name: nama.value.trim(), rating: rating, build: bang.value.trim(), comment: kom.value.trim(), roblox: rb || null })
       });
-      nama.value = bang.value = kom.value = ""; rating = 5; paintStars();
+      nama.value = bang.value = kom.value = user.value = ""; resetAv(); rating = 5; paintStars();
       note.textContent = "Terima kasih, review kamu sudah terkirim. Tampil setelah disetujui.";
     } catch (e) {
       console.warn(e);
