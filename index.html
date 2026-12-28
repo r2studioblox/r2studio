@@ -28,8 +28,10 @@
 .rl-stars{align-self:flex-start;font-size:.9rem}
 .rl-av{display:grid;place-items:center;flex:0 0 auto;width:2.9rem;height:2.9rem;border-radius:50%;overflow:hidden;background:#F5EDE3;color:#1C1C1C;font-weight:700}
 .rl-av img{width:100%;height:100%;object-fit:cover}
-.rb-row{display:flex;align-items:center;gap:.7rem}
-.rb-note{display:block;margin-top:.35rem;font-size:.82rem;color:rgba(245,237,227,.65)}
+.rvm-f .rb-row{display:flex;align-items:center;gap:.7rem;margin:0}
+.rvm-f .rb-row .rl-av{display:grid;margin:0;font-size:1rem}
+.rvm-f .rb-row input{flex:1;min-width:0}
+.rvm-f .rb-note{display:block;font-weight:400;margin-top:.35rem;font-size:.82rem;color:rgba(245,237,227,.65)}
 </style>
 </head>
 <body>
@@ -196,9 +198,8 @@
       <div><h3 id="rvmTitle">Tulis review</h3><p>Ceritakan pengalamanmu bareng R2 Studio.</p></div>
       <button class="rvm-x" type="button" aria-label="Tutup" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
     </div>
-    <label class="rvm-f"><span>Nama</span><input id="rvNama" type="text" autocomplete="name" maxlength="40"></label>
-    <label class="rvm-f"><span>Username Roblox (opsional)</span>
-      <span class="rb-row"><span class="rl-av" id="rvAv" aria-hidden="true">?</span><input id="rvUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20"></span>
+    <label class="rvm-f"><span>Username Roblox</span>
+      <span class="rb-row"><span class="rl-av" id="rvAv" aria-hidden="true">?</span><input id="rvUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required></span>
       <span class="rb-note" id="rvAvNote" role="status">Foto avatar dan username kamu akan terlihat publik.</span></label>
     <label class="rvm-f"><span>Bangunan yang kamu pesan</span><input id="rvBang" type="text" placeholder="Contoh: obby, cafe, rumah" maxlength="60"></label>
     <div class="rvm-f"><span id="rvRateL">Rating</span><div class="rvm-rate" id="rvStarsPick" role="radiogroup" aria-labelledby="rvRateL"></div></div>
@@ -800,7 +801,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment, roblox: r.roblox }));
   } catch (e) { console.warn(e); }
   box.innerHTML = list.length ? list.map(r => `<article class="rl-item">
-    <div class="rl-top"><span class="rl-av" data-rb="${esc((r.roblox || "").toLowerCase())}" aria-hidden="true">${esc(r.nama.charAt(0).toUpperCase())}</span><div class="rl-who"><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${r.roblox ? "@" + esc(r.roblox) + ", " : ""}${esc(r.peran || "Klien R2 Studio")}</div></div>
+    <div class="rl-top"><span class="rl-av" data-rb="${esc((r.roblox || "").toLowerCase())}" aria-hidden="true">${esc(r.nama.charAt(0).toUpperCase())}</span><div class="rl-who"><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${esc(r.peran || "Klien R2 Studio")}</div></div>
     <div class="rl-stars" role="img" aria-label="${r.bintang} dari 5 bintang">${"★".repeat(r.bintang)}<span>${"★".repeat(5 - r.bintang)}</span></div></div>
     <p>${esc(r.teks)}</p></article>`).join("") : '<p class="rl-empty">Belum ada review. Jadi yang pertama.</p>';
   const names = [...new Set(list.map(r => r.roblox).filter(u => u && rbValid(u)))];
@@ -818,7 +819,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
 (function () {
   const modal = $("rvModal");
   if (!modal) return;
-  const nama = $("rvNama"), bang = $("rvBang"), kom = $("rvKom"), send = $("rvSend"), err = $("rvErr"), note = $("rvNote");
+  const bang = $("rvBang"), kom = $("rvKom"), send = $("rvSend"), err = $("rvErr"), note = $("rvNote");
   const pick = $("rvStarsPick"), root = document.documentElement;
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>';
   const NOTE = "Review tampil di website setelah disetujui.";
@@ -840,12 +841,13 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     e.preventDefault(); paintStars(); stars[rating - 1].focus();
   });
 
-  [nama, bang, kom].forEach(el => el.addEventListener("input", () => { err.textContent = ""; }));
+  [bang, kom].forEach(el => el.addEventListener("input", () => { err.textContent = ""; }));
 
   function valid() {
-    if (nama.value.trim() && bang.value.trim() && kom.value.trim()) { err.textContent = ""; return true; }
-    err.textContent = "Isi nama, bangunan, dan komentar dulu ya.";
-    (!nama.value.trim() ? nama : !bang.value.trim() ? bang : kom).focus();
+    const u = $("rvUser"), okUser = rbValid(u.value.trim().replace(/^@/, ""));
+    if (okUser && bang.value.trim() && kom.value.trim()) { err.textContent = ""; return true; }
+    err.textContent = !okUser ? "Isi username Roblox yang benar: 3 sampai 20 huruf, angka, atau _." : "Isi bangunan dan komentar dulu ya.";
+    (!okUser ? u : !bang.value.trim() ? bang : kom).focus();
     return false;
   }
   const user = $("rvUser"), av = $("rvAv"), avNote = $("rvAvNote");
@@ -873,9 +875,9 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
       await sbFetch("", {
         method: "POST",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ name: nama.value.trim(), rating: rating, build: bang.value.trim(), comment: kom.value.trim(), roblox: rb || null })
+        body: JSON.stringify({ name: rb, rating: rating, build: bang.value.trim(), comment: kom.value.trim(), roblox: rb })
       });
-      nama.value = bang.value = kom.value = user.value = ""; resetAv(); rating = 5; paintStars();
+      bang.value = kom.value = user.value = ""; resetAv(); rating = 5; paintStars();
       note.textContent = "Terima kasih, review kamu sudah terkirim. Tampil setelah disetujui.";
     } catch (e) {
       console.warn(e);
@@ -892,7 +894,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); root.classList.add("lock");
     err.textContent = ""; note.textContent = NOTE;
     paintStars();
-    setTimeout(() => nama.focus({ preventScroll: true }), reduceMotion ? 0 : 350);
+    setTimeout(() => $("rvUser").focus({ preventScroll: true }), reduceMotion ? 0 : 350);
   }
   function close() {
     modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); root.classList.remove("lock");
