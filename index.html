@@ -65,7 +65,14 @@ body:not([data-view="home"]) main{padding-top:4.5rem}
 .sec-head .no{display:none}
 .pj-all{display:none;position:relative;z-index:2;width:fit-content;margin:1.4rem auto 0;color:#F5EDE3;font-weight:700}
 body[data-view="home"] .pj-all{display:block}
-body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="home"] #pjStage .pcard:not([aria-label="Lihat Mafia Mansion"]):not([aria-label="Lihat Circus"]){display:none}
+body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="home"] #pjStage .pcard:not(.home-pick):not(.pempty){display:none}
+.pj-amb{display:none}
+.pj-stage .pcard{box-shadow:0 10px 34px -8px rgba(var(--rgb,120,120,120),.6);transition:box-shadow .6s ease}
+.pfrost{position:absolute;left:0;right:0;bottom:0;height:45%;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}
+.pj-stage .pshade{background:linear-gradient(to bottom,transparent 45%,rgba(var(--rgb),.85))}
+.pj-stage .pcap,.pj-stage .plogo{z-index:2}
+.pnote{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:rgba(245,237,227,.65)}
+.pnote button{margin-left:.4rem;background:none;border:0;color:#F5EDE3;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -261,21 +268,8 @@ const CONFIG = {
     { id: "event",  label: "Events" },
     { id: "custom", label: "Custom" }
   ],
-  /* Urutan: tambahkan build baru di PALING BAWAH daftar, di website otomatis tampil paling awal. tipe: rumah, cafe, event, atau custom. img: nama foto atau alamat gambar. warna: warna tombol Pesan (hex). pos: posisi potong foto, misalnya "50% 30%". detail: daftar foto untuk halaman detail (kalau kosong, memakai foto kartu) */
-  karya: [
-    { judul: "Sable",         tipe: "cafe",   img: "sable", warna: "#80261E", detail: ["sable-d2", "sable-d1"] },
-    { judul: "The Belmore",   tipe: "rumah",  img: "belmore", warna: "#9B8260", detail: ["belmore", "living"] },
-    { judul: "The Peninsula", tipe: "custom", img: "peninsula", warna: "#A48E66" },
-    { judul: "Cabin",         tipe: "rumah",  img: "cabin", warna: "#907259" },
-    { judul: "Circus",         tipe: "event",  img: "carnival", warna: "#A63A32",
-      detail: ["carnival-d1", "carnival-d2", "carnival-d3", "carnival-d4", "carnival-d5", "carnival-d6"] },
-    { judul: "Mafia Mansion", tipe: "event",  img: "mafia", warna: "#141414",
-      detail: ["mafia-d1", "mafia-d2", "mafia-d3", "mafia-d4", "mafia-d5", "mafia-d6", "mafia-d7", "mafia-d8", "mafia-d9", "mafia-d10", "mafia-d11", "mafia-d12"] },
-    { judul: "Zombie Apocalypse", tipe: "custom", img: "zombie", pos: "68% 50%", warna: "#805A41",
-      detail: ["zombie-d1", "zombie-d2", "zombie-d3", "zombie-d4", "zombie-d5"] },
-    { judul: "Blossom Reverie", tipe: "event", img: "blossom", warna: "#B96B73",
-      detail: ["blossom-d1", "blossom-d2", "blossom-d3", "blossom-d4", "blossom-d5", "blossom-d6"] }
-  ],
+  /* project diambil dari tabel Supabase "portfolio" (diisi otomatis oleh loadPortfolio) */
+  karya: [],
   /* foto: nama foto di folder assets/images. Kolom url kosong = ikon tidak tampil */
   builders: [
     { nama: "Ryan", peran: "Builder", foto: "ryan", sosmed: [
@@ -340,16 +334,25 @@ const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "Event Spaces", custom: "Custom Builds" };
 
 (function () {
+  const PF_URL = "https://bihftrxbceaupljavusy.supabase.co/rest/v1/portfolio?select=id,title,category,image_url,created_at&order=created_at.desc";
+  const PF_KEY = "sb_publishable_5cIEWbaMcuK6Tzen984xQg_mNTPTQjR";   // publishable key: aman di website, dibatasi RLS
+  const CAT = { residential: "rumah", commercial: "cafe", events: "event", custom: "custom" };
+  const NEUTRAL = "#787878", HOME = ["Mafia Mansion", "Circus"];
+  // Foto tambahan untuk halaman detail, dicocokkan lewat judul. Judul lain tampil dengan foto utamanya.
+  const seri = (p, n) => Array.from({ length: n }, (_, i) => "assets/images/" + p + "-d" + (i + 1) + ".jpg");
+  const DETAIL = {
+    "sable": ["assets/images/sable-d2.jpg", "assets/images/sable-d1.jpg"],
+    "the belmore": ["assets/images/belmore.jpg", "assets/images/living.jpg"],
+    "circus": seri("carnival", 6), "mafia mansion": seri("mafia", 12),
+    "zombie apocalypse": seri("zombie", 5), "blossom reverie": seri("blossom", 6)
+  };
+  let status = "loading";
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const stage = $("pjStage"), ambEl = $("pjAmb"), catsEl = $("cats"), ind = $("catInd"), dotsEl = $("pjDots"), btn = $("pjBtn");
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
   const gap = () => rem() * 0.75;
   const stepPx = () => cardW + gap();
   let list = [], cards = [], idx = 0, cardW = 0, cat = "all";
-
-  // Latar buram dari foto kartu yang aktif
-  ambEl.innerHTML = CONFIG.karya.map(k => IMG["amb-" + k.img]
-    ? `<div class="pj-amb-l" style="background-image:url(${IMG["amb-" + k.img]})"></div>`
-    : `<div class="pj-amb-l" style="background-image:url(${src(k.img)});filter:blur(48px);inset:-12%"></div>`).join("");
 
   // Kategori
   catsEl.insertAdjacentHTML("beforeend", CONFIG.kategori.map(k =>
@@ -372,49 +375,95 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
   }
 
   // Kartu
-  const cardHTML = (k, i) => {
-    const [r, g, b] = hexRgb(k.warna || "#8A8178");
-    return `<article class="pcard" style="--rgb:${r},${g},${b}" role="group" aria-roledescription="slide" aria-label="${k.judul}, ${katLabel(k.tipe)}, ${i + 1} dari ${list.length}">` +
-      `<img class="pimg" src="${src(k.img)}" alt="${k.judul}, build ${katLabel(k.tipe)}" draggable="false"${k.pos ? ` style="object-position:${k.pos}"` : ""}>` +
-      (IMG["pb1-" + k.img] && IMG["pb2-" + k.img]
-        ? [1, 2].map(n => `<span class="pblur p${n}" style="background-image:url(${IMG["pb" + n + "-" + k.img]})${k.pos ? `;background-position:${k.pos}` : ""}"></span>`).join("")
-        : [1, 2, 3].map(n => `<span class="pblur b${n}" style="background-image:url(${src(k.img)})${k.pos ? `;background-position:${k.pos}` : ""}"></span>`).join("")) +
-      `<div class="pshade"></div><span class="plogo" aria-hidden="true"><span class="logo"></span></span>` +
-      `<div class="pcap"><h3>${k.judul}</h3><p>${katLabel(k.tipe)}</p></div></article>`;
+  const cardHTML = k => {
+    const [r, g, b] = hexRgb(k.warna);
+    return `<article class="pcard" style="--rgb:${r},${g},${b}" tabindex="0" role="button" aria-label="Lihat ${esc(k.judul)}">` +
+      `<img class="pimg" src="${esc(k.img)}" alt="${esc(k.judul)}, build ${esc(katLabel(k.tipe))}" loading="lazy" decoding="async" draggable="false">` +
+      `<span class="pfrost"></span><div class="pshade"></div><span class="plogo" aria-hidden="true"><span class="logo"></span></span>` +
+      `<div class="pcap"><h3>${esc(k.judul)}</h3><p>${esc(katLabel(k.tipe))}</p></div></article>`;
   };
+  const note = (msg, retry) => `<div class="pnote" role="status">${msg}${retry ? ' <button type="button" id="pjRetry">Coba lagi</button>' : ""}</div>`;
+
+  // Warna dominan foto lewat canvas. Kalau gagal (CORS dsb.) warna tetap netral.
+  function tint(card, k) {
+    if (k.tinted) return;
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 24;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(im, 0, 0, 24, 24);
+        const d = x.getImageData(0, 0, 24, 24).data;
+        let R = 0, G = 0, B = 0, W = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const max = Math.max(d[i], d[i + 1], d[i + 2]), min = Math.min(d[i], d[i + 1], d[i + 2]);
+          const w = 0.05 + (max ? (max - min) / max : 0) * (max / 255);   // warna pekat lebih berpengaruh
+          R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
+        }
+        let rgb = [R / W, G / W, B / W];
+        const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+        if (lum > 0.55) rgb = rgb.map(v => v * 0.55 / lum);   // jaga teks putih tetap terbaca
+        rgb = rgb.map(Math.round);
+        k.warna = "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
+        k.tinted = true;
+        card.style.setProperty("--rgb", rgb.join(","));
+      } catch (e) { /* canvas diblokir: biarkan netral */ }
+    };
+    // parameter cors=1 supaya tidak memakai cache gambar yang dimuat tanpa CORS
+    im.src = k.img + (k.img.startsWith("data:") ? "" : (k.img.includes("?") ? "&" : "?") + "cors=1");
+  }
+  let tintIO = null;
   const emptyHTML = '<article class="pcard pempty glass"><div><h3>Segera hadir</h3><p>Belum ada project di kategori ini, tapi kamu tetap bisa memesan.</p></div></article>';
 
   function measure() { stage.style.height = ""; }
   function layout() {}
-  // Latar: layer baru memudar masuk di atas layer lama, jadi tidak ada momen gelap di tengah
-  let ambTimer = 0;
-  function setAmb(gi) {
-    const ls = ambEl.querySelectorAll(".pj-amb-l");
-    ls.forEach((l, n) => {
-      if (n === gi) { l.classList.remove("prev"); l.classList.add("on"); }
-      else if (l.classList.contains("on")) { l.classList.remove("on"); l.classList.add("prev"); }
-    });
-    clearTimeout(ambTimer);
-    ambTimer = setTimeout(() => ls.forEach((l, n) => { if (n !== gi) l.classList.remove("prev"); }), 1200);
-  }
   // Latar mengikuti build paling baru di kategori ini
   function theme() {
-    if (list[0]) setAmb(list[0].gi);
     btn.style.setProperty("--btn", "#F5EDE3");
     btn.style.setProperty("--btn-fg", "#1C1C1C");
   }
   function go() { theme(); }
   function build() {
-    // build paling baru (paling bawah di CONFIG) tampil paling awal
-    list = CONFIG.karya.map((k, gi) => Object.assign({ gi }, k)).filter(k => cat === "all" || k.tipe === cat).reverse();
-    stage.innerHTML = list.length ? list.map(cardHTML).join("") : emptyHTML;
-    cards = [...stage.children];
+    if (tintIO) tintIO.disconnect();
+    list = CONFIG.karya.filter(k => cat === "all" || k.tipe === cat);   // sudah urut terbaru dari database
+    if (status === "loading") { stage.innerHTML = note("Memuat karya…"); cards = []; }
+    else if (status === "error") {
+      stage.innerHTML = note("Karya belum bisa dimuat.", true); cards = [];
+      $("pjRetry").addEventListener("click", loadPortfolio);
+    } else {
+      stage.innerHTML = list.length ? list.map(cardHTML).join("") : emptyHTML;
+      cards = list.length ? [...stage.children] : [];
+    }
     stage.querySelectorAll(".logo").forEach(el => { el.style.webkitMaskImage = `url(${LOGO})`; el.style.maskImage = `url(${LOGO})`; });
-    cards.forEach((c, j) => { if (list[j]) { c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Lihat " + list[j].judul); } });
-    dotsEl.innerHTML = list.length < 0 ? list.map((k, j) => `<button type="button" aria-label="Lihat ${k.judul}"></button>`).join("") : "";
-    dotsEl.querySelectorAll("button").forEach((d, j) => d.addEventListener("click", () => go(j)));
-    measure();
+    // Koleksi Terbaik di Home: judul pilihan, kalau tidak ada pakai 2 terbaru
+    let pick = cards.filter((c, i) => HOME.includes(list[i].judul));
+    if (!pick.length) pick = cards.slice(0, 2);
+    pick.forEach(c => c.classList.add("home-pick"));
+    if ("IntersectionObserver" in window) {
+      tintIO = new IntersectionObserver(es => es.forEach(en => {
+        if (en.isIntersecting) { tintIO.unobserve(en.target); tint(en.target, list[cards.indexOf(en.target)]); }
+      }), { rootMargin: "150px" });
+      cards.forEach(c => tintIO.observe(c));
+    } else cards.forEach((c, i) => tint(c, list[i]));
     go(0, true);
+  }
+  async function loadPortfolio() {
+    status = "loading"; build();
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const res = await fetch(PF_URL, { headers: { apikey: PF_KEY }, signal: ctrl.signal });
+      if (!res.ok) throw new Error("portfolio " + res.status);
+      CONFIG.karya = (await res.json()).filter(r => r.title && r.image_url).map(r => ({
+        judul: r.title, img: r.image_url, warna: NEUTRAL,
+        tipe: CAT[String(r.category).trim().toLowerCase()] || "custom",
+        detail: DETAIL[r.title.trim().toLowerCase()]
+      }));
+      status = "ready";
+    } catch (e) { console.warn(e); status = "error"; }
+    clearTimeout(timer);
+    build();
+    if (status === "ready" && /^#build-/.test(location.hash)) window.dispatchEvent(new PopStateEvent("popstate"));
   }
   function setCat(id) {
     if (id === cat) return;
@@ -450,7 +499,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
   window.addEventListener("resize", () => { measure(); layout(idx); placeInd(true); });
   window.addEventListener("load", () => { measure(); layout(idx); placeInd(true); });
   markCat(true);
-  build();
+  loadPortfolio();
   requestAnimationFrame(() => placeInd(true));
 })();
 
@@ -727,7 +776,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     $("dpTitle").textContent = it.judul;
     $("dpCat").textContent = katLabel(it.tipe);
     const amb = IMG["amb-" + it.img];
-    $("dpImg").style.backgroundImage = `url(${amb || src(it.img)})`;
+    $("dpImg").style.backgroundImage = `url("${amb || src(it.img)}")`;
     $("dpImg").style.filter = amb ? "" : "blur(60px)";
     const pics = it.detail && it.detail.length ? it.detail : [it.img];
     listEl.innerHTML = pics.map((k, i) =>
