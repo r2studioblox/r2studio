@@ -54,49 +54,59 @@
 .bg-soc a{display:flex;align-items:center;gap:.4rem;min-width:0;color:inherit;text-decoration:none;font-size:.78rem}
 .bg-soc svg{width:1rem;height:1rem;flex:0 0 auto}
 .bg-soc span{overflow-wrap:anywhere}
+[data-tab].off{display:none!important}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.top .bar ul{display:flex!important;gap:1rem;margin:0;padding:0;list-style:none}
+.top .bar ul a{display:block;padding:.4rem 0;font-weight:700;font-size:.9rem;color:#F5EDE3;text-decoration:none;opacity:.6;border-bottom:2px solid transparent}
+.top .bar ul a[aria-current="page"]{opacity:1;border-color:#F5EDE3}
+.top .brandmark{position:static;display:block;flex:0 0 auto;transform:none;z-index:auto}
+.logo-slot .logo{width:100%;color:#F5EDE3}
+body:not([data-view="home"]) main{padding-top:4.5rem}
+.sec-head .no{display:none}
+.pj-all{display:none;position:relative;z-index:2;width:fit-content;margin:1.4rem auto 0;color:#F5EDE3;font-weight:700}
+body[data-view="home"] .pj-all{display:block}
+body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="home"] #pjStage .pcard:nth-child(n+5){display:none}
 </style>
 </head>
 <body>
 
-<a class="brandmark" href="#" aria-label="r2 studio, kembali ke atas"><span class="logo" role="img" aria-label="r2 studio"></span></a>
-
 <header class="top">
   <div class="pb" data-dir="to top" aria-hidden="true"></div>
   <div class="wrap bar">
-    <a href="#" class="nav-slot" tabindex="-1" aria-hidden="true"></a>
+    <a class="brandmark nav-slot" href="#home" aria-label="r2 studio, kembali ke atas"><span class="logo" role="img" aria-label="r2 studio"></span></a>
     <ul>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#builder">Our Builder</a></li>
-      <li><a href="#reviews">Reviews</a></li>
-      <li><a href="#proses">Cara order</a></li>
+      <li><a href="#home" data-nav="home">Home</a></li>
+      <li><a href="#work" data-nav="work">Work</a></li>
+      <li><a href="#about" data-nav="about">About</a></li>
+      <li><a href="#faq" data-nav="faq">FAQ</a></li>
     </ul>
   </div>
 </header>
 
 <main>
-  <div class="hero">
+  <div class="hero" data-tab="home">
     <div class="hero-photo bg" id="heroPhoto" data-img="dliving" aria-hidden="true"></div>
     <div class="hero-fade" aria-hidden="true"></div>
     <div class="pb" data-dir="to bottom" aria-hidden="true"></div>
     <div class="hero-content">
       <h1 class="sr-only">r2 studio — Bloxburg Build Commission</h1>
-      <div class="logo-slot" aria-hidden="true"></div>
+      <div class="logo-slot" aria-hidden="true"><span class="logo"></span></div>
       <p class="hero-tag">Bloxburg Build Commission</p>
       <div class="hero-actions">
         <a class="pill solid" href="#kontak">Mulai commission</a>
-        <a class="pill ghost" href="#projects">Lihat projects</a>
+        <a class="pill ghost" href="#work">Lihat work</a>
       </div>
     </div>
   </div>
 
-  <section class="intro" aria-label="Tentang r2 studio">
+  <section class="intro" data-tab="about" aria-label="Tentang r2 studio">
     <div class="wrap"><p class="intro-text" id="introText">R2 Studio menghadirkan layanan desain dan pembangunan di Bloxburg dengan mengutamakan kreativitas, detail, dan kualitas.</p></div>
   </section>
 
-  <section id="projects" class="projects">
+  <section id="projects" class="projects" data-tab="home work">
     <div class="pj-amb" id="pjAmb" aria-hidden="true"></div>
     <div class="wrap pj-body">
-      <div class="sec-head"><h2>Projects</h2><span class="no">(01)</span></div>
+      <div class="sec-head"><h2 id="pjTitle">Projects</h2><span class="no">(01)</span></div>
       <div class="cats-wrap">
         <div class="cats glass" id="cats" role="group" aria-label="Kategori project"><span class="cat-ind" id="catInd" aria-hidden="true"></span></div>
       </div>
@@ -104,12 +114,13 @@
     <div class="pj-wrap">
       <div class="pj-stage" id="pjStage" tabindex="0" role="region" aria-label="Hasil build"></div>
     </div>
+    <a class="pj-all" href="#work">Lihat semua work</a>
     <a class="pbtn" id="pjBtn" href="#kontak">Pesan</a>
     <div class="pj-dots" id="pjDots"></div>
     <p class="pj-hint">Ketuk kartu untuk melihat detail</p>
   </section>
 
-  <section id="builder" class="builder-sec">
+  <section id="builder" class="builder-sec" data-tab="about">
     <div class="pj-amb" id="bAmb" aria-hidden="true"></div>
     <div class="wrap">
       <div class="sec-head"><h2>Our Builder</h2><span class="no">(02)</span></div>
@@ -117,7 +128,7 @@
     <div class="bgrid" id="bstage"></div>
   </section>
 
-  <section id="reviews" class="reviews">
+  <section id="reviews" class="reviews" data-tab="about">
     <div class="rv-amb bg" data-img="amb-cabin" aria-hidden="true"></div>
     <div class="wrap">
       <div class="sec-head"><h2>Reviews</h2><span class="no">(03)</span></div>
@@ -127,7 +138,7 @@
     <button class="rv-write" id="rvWrite" type="button" data-open-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg><span>Tulis review</span></button>
   </section>
 
-  <section id="proses" style="padding-top:0">
+  <section id="proses" style="padding-top:0" data-tab="home">
     <div class="wrap">
       <div class="sec-head"><h2>Cara order</h2><span class="no">(04)</span></div>
       <ol class="flow" id="flow">
@@ -139,10 +150,10 @@
     </div>
   </section>
 
-  <section id="syarat">
+  <section id="syarat" data-tab="faq">
     <div class="wrap terms-grid">
       <div class="terms-intro">
-        <div class="sec-head" style="margin-bottom:0"><h2>Terms &amp; Conditions</h2></div>
+        <div class="sec-head" style="margin-bottom:0"><h2>FAQ</h2></div>
         <p>R2 Studio. Dengan melakukan commission di R2 Studio, klien dianggap telah membaca, memahami, dan menyetujui seluruh ketentuan berikut.</p>
       </div>
       <div class="terms">
@@ -158,7 +169,7 @@
     </div>
   </section>
 
-  <section id="kontak" class="invert">
+  <section id="kontak" class="invert" data-tab="home">
     <div class="wrap contact-grid">
       <div>
         <h2>Hubungi kami</h2>
@@ -176,7 +187,7 @@
         <label class="field"><span>Gaya dan ide kamu</span><textarea id="fDeskripsi" placeholder="Contoh: cafe dua lantai, nuansa putih dan kayu, ada area outdoor"></textarea></label>
         <label class="field"><span>Link referensi (opsional)</span><input id="fRef" type="text" placeholder="Pinterest, Google Drive, atau Instagram"></label>
         <button class="send" type="button" id="kirim">Buat pesan</button>
-        <p class="note">Dengan melanjutkan pemesanan, kamu menyetujui <a href="#syarat">Terms &amp; Conditions</a> kami.</p>
+        <p class="note">Dengan melanjutkan pemesanan, kamu menyetujui <a href="#syarat">FAQ</a> kami.</p>
         <div class="result" id="hasil" hidden>
           <label for="pesan"><b>Pesan kamu sudah siap.</b> Salin, buka Discord, join server kami, lalu tempel di channel tiket.</label>
           <textarea id="pesan"></textarea>
@@ -240,7 +251,7 @@
     <span class="logo" role="img" aria-label="r2 studio"></span>
     <ul>
       <li><a id="dcLink" href="#" target="_blank" rel="noopener">Discord</a></li>
-      <li><a href="#syarat">Terms &amp; Conditions</a></li>
+      <li><a href="#syarat">FAQ</a></li>
       <li id="igItem"><a id="igLink" href="#" target="_blank" rel="noopener"></a></li>
     </ul>
     <small>© <span id="year"></span> r2 studio</small>
@@ -526,25 +537,6 @@ $("salin").addEventListener("click", async () => {
   }
 });
 
-// ===== Logo diam: besar di hero, versi kecil di pojok kiri atas setelah hero terlewat (tanpa animasi) =====
-(function () {
-  const bm = document.querySelector(".brandmark"), slot = document.querySelector(".logo-slot");
-  const navSlot = document.querySelector(".nav-slot");
-  if (!bm || !slot || !navSlot) return;
-  function place() {
-    const r = slot.getBoundingClientRect(), n = navSlot.getBoundingClientRect();
-    const docked = r.bottom < n.bottom;
-    bm.style.position = docked ? "fixed" : "absolute";
-    bm.style.width = (docked ? n.width : r.width) + "px";
-    bm.style.left = (docked ? n.left : r.left + window.scrollX) + "px";
-    bm.style.top = (docked ? n.top + (n.height - n.width * 451 / 671) / 2 : r.top + window.scrollY) + "px";
-  }
-  place();
-  window.addEventListener("scroll", place, { passive: true });
-  window.addEventListener("resize", place);
-  window.addEventListener("load", place);
-})();
-
 // ===== Kalimat pembuka: kata menyala satu per satu saat di-scroll =====
 (function () {
   const el = $("introText");
@@ -797,7 +789,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
       window.orderRef = current.judul;
     }
     close();
-    setTimeout(() => $("kontak").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }), 120);
+    setTimeout(() => (window.r2Tab("kontak"), $("kontak")).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }), 120);
   });
   document.addEventListener("keydown", e => {
     if (!dp.classList.contains("open") || document.getElementById("rvModal").classList.contains("open")) return;
@@ -819,6 +811,41 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
   if (m0) { const it0 = byHash(m0[1]); if (it0) { pushed = false; show(it0, null, false); } }
 })();
 
+
+// ===== Tab: Home, Work, About, FAQ =====
+(function () {
+  const TAB = { home: "home", work: "work", about: "about", faq: "faq", projects: "work", builder: "about", reviews: "about", syarat: "faq", kontak: "home", proses: "home" };
+  let cur = "";
+  window.r2Tab = function (id) {
+    const t = TAB[id];
+    if (!t || t === cur) return;
+    cur = t;
+    document.body.dataset.view = t;
+    document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("off", !el.dataset.tab.split(" ").includes(t)));
+    document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === t ? "page" : "false"));
+    $("pjTitle").textContent = t === "home" ? "Highlight" : "Work";
+    if (t === "home") { const all = document.querySelector('#cats button[data-id="all"]'); if (all) all.click(); }
+    window.dispatchEvent(new Event("resize"));
+    window.dispatchEvent(new Event("scroll"));
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.hasAttribute("data-dp")) return;
+    const id = a.getAttribute("href").slice(1);
+    if (!TAB[id]) return;
+    e.preventDefault();
+    window.r2Tab(id);
+    try { history.pushState(null, "", "#" + id); } catch (_) {}
+    requestAnimationFrame(() => {
+      if (id === TAB[id]) window.scrollTo({ top: 0, behavior: "instant" });
+      else $(id).scrollIntoView({ behavior: "smooth" });
+    });
+  }, true);
+  const fromHash = () => { const id = location.hash.slice(1); if (TAB[id]) window.r2Tab(id); else if (!cur) window.r2Tab("home"); };
+  window.addEventListener("popstate", fromHash);
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
 </script>
 </body>
 </html>
