@@ -65,7 +65,7 @@ body:not([data-view="home"]) main{padding-top:4.5rem}
 .sec-head .no{display:none}
 .pj-all{display:none;position:relative;z-index:2;width:fit-content;margin:1.4rem auto 0;color:#F5EDE3;font-weight:700}
 body[data-view="home"] .pj-all{display:block}
-body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="home"] #pjStage .pcard:nth-child(n+5){display:none}
+body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="home"] #pjStage .pcard:not([aria-label="Lihat Mafia Mansion"]):not([aria-label="Lihat Circus"]){display:none}
 </style>
 </head>
 <body>
@@ -128,7 +128,7 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
     <div class="bgrid" id="bstage"></div>
   </section>
 
-  <section id="reviews" class="reviews" data-tab="about">
+  <section id="reviews" class="reviews" data-tab="home">
     <div class="rv-amb bg" data-img="amb-cabin" aria-hidden="true"></div>
     <div class="wrap">
       <div class="sec-head"><h2>Reviews</h2><span class="no">(03)</span></div>
@@ -138,18 +138,6 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
     <button class="rv-write" id="rvWrite" type="button" data-open-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg><span>Tulis review</span></button>
   </section>
 
-  <section id="proses" style="padding-top:0" data-tab="home">
-    <div class="wrap">
-      <div class="sec-head"><h2>Cara order</h2><span class="no">(04)</span></div>
-      <ol class="flow" id="flow">
-        <li class="flow-step" style="--i:0"><span class="node">01</span><div class="flow-card"><h3>Buka tiket</h3><span class="tag">Channel tiket Discord</span></div></li>
-        <li class="flow-step" style="--i:1"><span class="node">02</span><div class="flow-card"><h3>Diskusi konsep</h3><span class="tag">Konsep dan estimasi harga</span></div></li>
-        <li class="flow-step" style="--i:2"><span class="node">03</span><div class="flow-card"><h3>Pembayaran</h3><span class="tag">Penuh atau DP 50%</span></div></li>
-        <li class="flow-step" style="--i:3"><span class="node">04</span><div class="flow-card"><h3>Proses pengerjaan</h3><span class="tag">Update progres berkala</span></div></li>
-      </ol>
-    </div>
-  </section>
-
   <section id="syarat" data-tab="faq">
     <div class="wrap terms-grid">
       <div class="terms-intro">
@@ -157,22 +145,23 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
         <p>R2 Studio. Dengan melakukan commission di R2 Studio, klien dianggap telah membaca, memahami, dan menyetujui seluruh ketentuan berikut.</p>
       </div>
       <div class="terms">
-        <details open><summary><span class="tn">01</span>Pembayaran</summary><div class="tbody"><ul><li>Pembayaran dapat dilakukan secara penuh atau dengan DP sebesar 50% di awal pengerjaan.</li><li>Sisa pembayaran wajib dilunasi sebelum build diserahkan.</li><li>Pengerjaan dimulai setelah pembayaran awal diterima.</li></ul></div></details>
-        <details><summary><span class="tn">02</span>Proses pengerjaan</summary><div class="tbody"><ul><li>Estimasi waktu pengerjaan disesuaikan dengan skala dan kompleksitas build.</li><li>Klien akan menerima update progres selama proses pengerjaan berlangsung.</li><li>Perubahan konsep setelah pengerjaan dimulai dapat memengaruhi waktu penyelesaian dan biaya.</li></ul></div></details>
-        <details><summary><span class="tn">03</span>Revisi</summary><div class="tbody"><ul><li>Setiap commission mendapatkan maksimal 1 kali revisi.</li><li>Revisi hanya berlaku untuk perubahan minor yang masih sesuai dengan konsep awal.</li><li>Perubahan konsep atau permintaan di luar kesepakatan awal dapat dikenakan biaya tambahan.</li></ul></div></details>
-        <details><summary><span class="tn">04</span>Refund &amp; pembatalan</summary><div class="tbody"><ul><li>Seluruh pembayaran bersifat non refundable.</li><li>Pembatalan setelah pembayaran dilakukan tidak memenuhi syarat untuk pengembalian dana.</li><li>Pastikan seluruh detail commission telah disepakati sebelum melakukan pembayaran.</li></ul></div></details>
-        <details><summary><span class="tn">05</span>Penyerahan build</summary><div class="tbody"><ul><li>Build diserahkan setelah seluruh pembayaran diselesaikan.</li><li>Klien bertanggung jawab memastikan detail pesanan telah sesuai dengan kesepakatan.</li><li>Permintaan perubahan setelah build diserahkan dapat dikenakan biaya tambahan.</li></ul></div></details>
-        <details><summary><span class="tn">06</span>Portofolio &amp; publikasi</summary><div class="tbody"><ul><li>R2 Studio dapat menampilkan hasil build sebagai portofolio dan materi promosi dengan persetujuan klien.</li><li>Jika klien memiliki permintaan khusus terkait publikasi, silakan diskusikan dengan tim sebelum pengerjaan dimulai.</li></ul></div></details>
-        <details><summary><span class="tn">07</span>Komunikasi</summary><div class="tbody"><ul><li>Seluruh diskusi commission dilakukan melalui channel tiket Discord R2 Studio.</li><li>Klien diharapkan memberikan informasi dan referensi yang jelas agar proses pengerjaan berjalan lancar.</li><li>Keterlambatan respons atau perubahan permintaan dari klien dapat memengaruhi estimasi waktu pengerjaan.</li></ul></div></details>
-        <details><summary><span class="tn">08</span>Persetujuan</summary><div class="tbody"><p>Dengan melanjutkan pemesanan, klien dianggap telah membaca, memahami, dan menyetujui seluruh ketentuan yang berlaku di R2 Studio.</p></div></details>
+        <details open id="proses"><summary><span class="tn">01</span>Cara order</summary><div class="tbody"><ul><li>Buka tiket di channel tiket Discord R2 Studio.</li><li>Diskusikan konsep dan estimasi harga.</li><li>Lakukan pembayaran, penuh atau DP 50%.</li><li>Build dikerjakan, dengan update progres berkala.</li></ul></div></details>
+        <details><summary><span class="tn">02</span>Pembayaran</summary><div class="tbody"><ul><li>Pembayaran dapat dilakukan secara penuh atau dengan DP sebesar 50% di awal pengerjaan.</li><li>Sisa pembayaran wajib dilunasi sebelum build diserahkan.</li><li>Pengerjaan dimulai setelah pembayaran awal diterima.</li></ul></div></details>
+        <details><summary><span class="tn">03</span>Proses pengerjaan</summary><div class="tbody"><ul><li>Estimasi waktu pengerjaan disesuaikan dengan skala dan kompleksitas build.</li><li>Klien akan menerima update progres selama proses pengerjaan berlangsung.</li><li>Perubahan konsep setelah pengerjaan dimulai dapat memengaruhi waktu penyelesaian dan biaya.</li></ul></div></details>
+        <details><summary><span class="tn">04</span>Revisi</summary><div class="tbody"><ul><li>Setiap commission mendapatkan maksimal 1 kali revisi.</li><li>Revisi hanya berlaku untuk perubahan minor yang masih sesuai dengan konsep awal.</li><li>Perubahan konsep atau permintaan di luar kesepakatan awal dapat dikenakan biaya tambahan.</li></ul></div></details>
+        <details><summary><span class="tn">05</span>Refund &amp; pembatalan</summary><div class="tbody"><ul><li>Seluruh pembayaran bersifat non refundable.</li><li>Pembatalan setelah pembayaran dilakukan tidak memenuhi syarat untuk pengembalian dana.</li><li>Pastikan seluruh detail commission telah disepakati sebelum melakukan pembayaran.</li></ul></div></details>
+        <details><summary><span class="tn">06</span>Penyerahan build</summary><div class="tbody"><ul><li>Build diserahkan setelah seluruh pembayaran diselesaikan.</li><li>Klien bertanggung jawab memastikan detail pesanan telah sesuai dengan kesepakatan.</li><li>Permintaan perubahan setelah build diserahkan dapat dikenakan biaya tambahan.</li></ul></div></details>
+        <details><summary><span class="tn">07</span>Portofolio &amp; publikasi</summary><div class="tbody"><ul><li>R2 Studio dapat menampilkan hasil build sebagai portofolio dan materi promosi dengan persetujuan klien.</li><li>Jika klien memiliki permintaan khusus terkait publikasi, silakan diskusikan dengan tim sebelum pengerjaan dimulai.</li></ul></div></details>
+        <details><summary><span class="tn">08</span>Komunikasi</summary><div class="tbody"><ul><li>Seluruh diskusi commission dilakukan melalui channel tiket Discord R2 Studio.</li><li>Klien diharapkan memberikan informasi dan referensi yang jelas agar proses pengerjaan berjalan lancar.</li><li>Keterlambatan respons atau perubahan permintaan dari klien dapat memengaruhi estimasi waktu pengerjaan.</li></ul></div></details>
+        <details><summary><span class="tn">09</span>Persetujuan</summary><div class="tbody"><p>Dengan melanjutkan pemesanan, klien dianggap telah membaca, memahami, dan menyetujui seluruh ketentuan yang berlaku di R2 Studio.</p></div></details>
       </div>
     </div>
   </section>
 
-  <section id="kontak" class="invert" data-tab="home">
+  <section id="kontak" class="invert" data-tab="order">
     <div class="wrap contact-grid">
       <div>
-        <h2>Hubungi kami</h2>
+        <h2>Mulai commission</h2>
         <p class="lead">Harga menyesuaikan ukuran dan detail build, jadi ceritakan idemu dulu. Kami balas lewat tiket di Discord dengan penawaran.</p>
         <div class="pay"><b>Pembayaran</b>Bayar penuh atau DP 50% di awal pengerjaan. Sisanya dilunasi sebelum build diserahkan.</div>
         <div class="motif" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -814,7 +803,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
 
 // ===== Tab: Home, Work, About, FAQ =====
 (function () {
-  const TAB = { home: "home", work: "work", about: "about", faq: "faq", projects: "work", builder: "about", reviews: "about", syarat: "faq", kontak: "home", proses: "home" };
+  const TAB = { home: "home", work: "work", about: "about", faq: "faq", projects: "work", builder: "about", reviews: "home", syarat: "faq", kontak: "order", order: "order", proses: "faq" };
   let cur = "";
   window.r2Tab = function (id) {
     const t = TAB[id];
@@ -823,7 +812,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     document.body.dataset.view = t;
     document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("off", !el.dataset.tab.split(" ").includes(t)));
     document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === t ? "page" : "false"));
-    $("pjTitle").textContent = t === "home" ? "Highlight" : "Work";
+    $("pjTitle").textContent = t === "home" ? "Koleksi Terbaik" : "Work";
     if (t === "home") { const all = document.querySelector('#cats button[data-id="all"]'); if (all) all.click(); }
     window.dispatchEvent(new Event("resize"));
     window.dispatchEvent(new Event("scroll"));
@@ -837,7 +826,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     window.r2Tab(id);
     try { history.pushState(null, "", "#" + id); } catch (_) {}
     requestAnimationFrame(() => {
-      if (id === TAB[id]) window.scrollTo({ top: 0, behavior: "instant" });
+      if (id === TAB[id] || id === "kontak") window.scrollTo({ top: 0, behavior: "instant" });
       else $(id).scrollIntoView({ behavior: "smooth" });
     });
   }, true);
