@@ -32,6 +32,17 @@
 .rvm-f .rb-row .rl-av{display:grid;margin:0;font-size:1rem}
 .rvm-f .rb-row input{flex:1;min-width:0}
 .rvm-f .rb-note{display:block;font-weight:400;margin-top:.35rem;font-size:.82rem;color:rgba(245,237,227,.65)}
+.rvm-f .rb-row .rl-av:empty{display:none}
+.brandmark{opacity:1;transition:none;will-change:auto}
+.pj-wrap{max-width:44rem;padding:0 1rem}
+.pj-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;height:auto;clip-path:none;touch-action:auto;cursor:auto}
+.pj-stage .pcard{position:relative;left:auto;top:auto;width:100%;margin:0;border-radius:1.1rem}
+.pj-stage .pempty{grid-column:1/-1}
+.pj-stage .pcap{padding:.8rem}
+.pj-stage .pcap h3{font-size:clamp(1rem,4.2vw,1.7rem);line-height:1.02;overflow-wrap:break-word}
+.pj-stage .pcap p{margin-top:.25rem;font-size:.8rem}
+.pj-stage .plogo{top:.6rem;right:.6rem;width:2rem}
+.pj-dots{display:none}
 </style>
 </head>
 <body>
@@ -80,7 +91,7 @@
       </div>
     </div>
     <div class="pj-wrap">
-      <div class="pj-stage" id="pjStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hasil build"></div>
+      <div class="pj-stage" id="pjStage" tabindex="0" role="region" aria-label="Hasil build"></div>
     </div>
     <a class="pbtn" id="pjBtn" href="#kontak">Pesan</a>
     <div class="pj-dots" id="pjDots"></div>
@@ -195,11 +206,11 @@
   <div class="rvm-bg" data-close></div>
   <div class="rvm-sheet" role="dialog" aria-modal="true" aria-labelledby="rvmTitle">
     <div class="rvm-head">
-      <div><h3 id="rvmTitle">Tulis review</h3><p>Ceritakan pengalamanmu bareng R2 Studio.</p></div>
+      <div><h3 id="rvmTitle">Tulis review</h3><p>Bagikan kesan dan pengalamanmu bersama R2 STUDIO</p></div>
       <button class="rvm-x" type="button" aria-label="Tutup" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
     </div>
     <label class="rvm-f"><span>Username Roblox</span>
-      <span class="rb-row"><span class="rl-av" id="rvAv" aria-hidden="true">?</span><input id="rvUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required></span>
+      <span class="rb-row"><span class="rl-av" id="rvAv" aria-hidden="true"></span><input id="rvUser" placeholder="contoh: ryanbuilds" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required></span>
       <span class="rb-note" id="rvAvNote" role="status">Foto avatar dan username kamu akan terlihat publik.</span></label>
     <label class="rvm-f"><span>Bangunan yang kamu pesan</span><input id="rvBang" type="text" placeholder="Contoh: obby, cafe, rumah" maxlength="60"></label>
     <div class="rvm-f"><span id="rvRateL">Rating</span><div class="rvm-rate" id="rvStarsPick" role="radiogroup" aria-labelledby="rvRateL"></div></div>
@@ -364,19 +375,8 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
   };
   const emptyHTML = '<article class="pcard pempty glass"><div><h3>Segera hadir</h3><p>Belum ada project di kategori ini, tapi kamu tetap bisa memesan.</p></div></article>';
 
-  function measure() {
-    cardW = cards[0] ? cards[0].offsetWidth : 300;
-    stage.style.height = (cards[0] ? cards[0].offsetHeight : 0) + rem() * 2 + "px";
-  }
-  // Posisi kartu: tengah = aktif, kartu lain mengecil, memudar, dan mengintip di samping
-  function layout(pos) {
-    cards.forEach((c, i) => {
-      const d = i - pos, ad = Math.abs(d), k = Math.min(ad, 1);
-      c.style.transform = `translate3d(${d * stepPx()}px,0,0)`;
-      c.style.setProperty("--dim", (ad <= 1 ? ad * 0.28 : Math.min(0.7, 0.28 + (ad - 1) * 0.3)).toFixed(3));
-      c.style.zIndex = String(10 - Math.round(ad * 2));
-    });
-  }
+  function measure() { stage.style.height = ""; }
+  function layout() {}
   // Latar: layer baru memudar masuk di atas layer lama, jadi tidak ada momen gelap di tengah
   let ambTimer = 0;
   function setAmb(gi) {
@@ -388,37 +388,21 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     clearTimeout(ambTimer);
     ambTimer = setTimeout(() => ls.forEach((l, n) => { if (n !== gi) l.classList.remove("prev"); }), 1200);
   }
-  // Warna tombol dan latar mengikuti kartu yang sedang di tengah
+  // Latar mengikuti build paling baru di kategori ini
   function theme() {
-    const it = list[idx];
-    const hex = it ? (it.warna || "#8A8178") : "#B9AFA3";
-    const [r, g, b] = hexRgb(hex);
-    btn.style.setProperty("--btn", hex);
-    btn.style.setProperty("--btn-fg", (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? "#1C1C1C" : "#fff");
-    btn.setAttribute("aria-label", it ? `Pesan build seperti ${it.judul}` : "Pesan");
-    if (it) setAmb(it.gi);
+    if (list[0]) setAmb(list[0].gi);
+    btn.style.setProperty("--btn", "#F5EDE3");
+    btn.style.setProperty("--btn-fg", "#1C1C1C");
   }
-  function go(i, instant) {
-    idx = Math.max(0, Math.min(Math.max(list.length - 1, 0), i));
-    if (instant) {
-      stage.classList.add("dragging");
-      layout(idx);
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("dragging")));
-    } else {
-      stage.classList.remove("dragging");
-      layout(idx);
-    }
-    cards.forEach((c, j) => c.setAttribute("aria-hidden", j === idx ? "false" : "true"));
-    dotsEl.querySelectorAll("button").forEach((d, j) => d.setAttribute("aria-current", j === idx));
-    theme();
-  }
+  function go() { theme(); }
   function build() {
     // build paling baru (paling bawah di CONFIG) tampil paling awal
     list = CONFIG.karya.map((k, gi) => Object.assign({ gi }, k)).filter(k => cat === "all" || k.tipe === cat).reverse();
     stage.innerHTML = list.length ? list.map(cardHTML).join("") : emptyHTML;
     cards = [...stage.children];
     stage.querySelectorAll(".logo").forEach(el => { el.style.webkitMaskImage = `url(${LOGO})`; el.style.maskImage = `url(${LOGO})`; });
-    dotsEl.innerHTML = list.length > 1 ? list.map((k, j) => `<button type="button" aria-label="Lihat ${k.judul}"></button>`).join("") : "";
+    cards.forEach((c, j) => { if (list[j]) { c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Lihat " + list[j].judul); } });
+    dotsEl.innerHTML = list.length < 0 ? list.map((k, j) => `<button type="button" aria-label="Lihat ${k.judul}"></button>`).join("") : "";
     dotsEl.querySelectorAll("button").forEach((d, j) => d.addEventListener("click", () => go(j)));
     measure();
     go(0, true);
@@ -435,64 +419,20 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     if (b) setCat(b.dataset.id);
   });
 
-  // Geser dengan jari atau mouse: kartu mengikuti, lalu snap dengan kecepatan dan karet di ujung
-  let sx = null, dx = 0, drag = false, moved = false, lastX = 0, lastT = 0, vel = 0, raf = 0;
-  stage.addEventListener("pointerdown", e => {
-    if (e.button > 0 || list.length < 2) return;
-    sx = e.clientX; dx = 0; drag = false; moved = false; lastX = e.clientX; lastT = performance.now(); vel = 0;
-  });
-  stage.addEventListener("pointermove", e => {
-    if (sx === null) return;
-    dx = e.clientX - sx;
-    if (!drag && Math.abs(dx) > 6) { drag = true; moved = true; stage.classList.add("dragging"); stage.setPointerCapture(e.pointerId); }
-    if (!drag) return;
-    const now = performance.now();
-    vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
-    const max = list.length - 1;
-    let f = idx - dx / stepPx();
-    if (f < 0) f *= 0.35; else if (f > max) f = max + (f - max) * 0.35;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => layout(f));
-  });
-  function release() {
-    if (sx === null) return;
-    const wasDrag = drag;
-    cancelAnimationFrame(raf);
-    sx = null; drag = false;
-    if (wasDrag) {
-      const step = (dx < -cardW * 0.16 || vel < -0.4) ? 1 : (dx > cardW * 0.16 || vel > 0.4) ? -1 : 0;
-      go(idx + step);
-    }
-    setTimeout(() => { moved = false; }, 0);
-  }
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
-  // Klik kartu di samping = pindah ke kartu itu; klik setelah geser diabaikan
-  stage.addEventListener("click", e => {
-    if (moved) { e.preventDefault(); e.stopPropagation(); return; }
-    const c = e.target.closest(".pcard");
+  // Ketuk kartu = buka halaman detail
+  function open(c) {
     const i = cards.indexOf(c);
-    if (!c || !list.length) return;
-    if (i !== idx) go(i);
-    else if (window.r2OpenDetail) window.r2OpenDetail(list[idx], c);   // ketuk kartu di tengah = buka halaman detail
-  }, true);
-  // Keyboard dan geser horizontal di trackpad
+    if (list[i] && window.r2OpenDetail) window.r2OpenDetail(list[i], c);
+  }
+  stage.addEventListener("click", e => { const c = e.target.closest(".pcard"); if (c) open(c); });
   stage.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") go(idx - 1);
-    if (e.key === "ArrowRight") go(idx + 1);
-    if ((e.key === "Enter" || e.key === " ") && list[idx] && window.r2OpenDetail) { e.preventDefault(); window.r2OpenDetail(list[idx], stage); }
+    const c = e.target.closest(".pcard");
+    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(c); }
   });
-  let wheelLock = 0;
-  stage.addEventListener("wheel", e => {
-    if (Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 30 || Date.now() - wheelLock < 450) return;
-    e.preventDefault();
-    wheelLock = Date.now();
-    go(idx + (e.deltaX > 0 ? 1 : -1));
-  }, { passive: false });
 
   // Tombol Pesan: isi form dengan kategori dan project yang sedang tampil, lalu ke form
   btn.addEventListener("click", () => {
-    const it = list[idx];
+    const it = null;
     const tipe = it ? it.tipe : (cat === "all" ? "" : cat);
     if (tipe && ORDER_TIPE[tipe]) $("fJenis").value = ORDER_TIPE[tipe];
     window.orderRef = it ? it.judul : "";
@@ -687,50 +627,23 @@ $("salin").addEventListener("click", async () => {
   }
 });
 
-// ===== Logo yang terbang dari tengah hero ke pojok kiri atas, mengikuti scroll =====
+// ===== Logo diam: besar di hero, versi kecil di pojok kiri atas setelah hero terlewat (tanpa animasi) =====
 (function () {
   const bm = document.querySelector(".brandmark"), slot = document.querySelector(".logo-slot");
-  const navSlot = document.querySelector(".nav-slot"), photo = $("heroPhoto");
+  const navSlot = document.querySelector(".nav-slot");
   if (!bm || !slot || !navSlot) return;
-  let g = null, sy = window.scrollY, last = 0, raf = 0;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-  function measure() {
+  function place() {
     const r = slot.getBoundingClientRect(), n = navSlot.getBoundingClientRect();
-    const smallH = n.width * 451 / 671;
-    g = {
-      sc: n.width / r.width,
-      startX: r.left, startY: r.top + window.scrollY,
-      dockX: n.left, dockY: n.top + (n.height - smallH) / 2,
-      D: Math.max(260, window.innerHeight * 0.62)
-    };
-    bm.style.width = r.width + "px";
+    const docked = r.bottom < n.bottom;
+    bm.style.position = docked ? "fixed" : "absolute";
+    bm.style.width = (docked ? n.width : r.width) + "px";
+    bm.style.left = (docked ? n.left : r.left + window.scrollX) + "px";
+    bm.style.top = (docked ? n.top + (n.height - n.width * 451 / 671) / 2 : r.top + window.scrollY) + "px";
   }
-  // Satu kurva untuk posisi dan ukuran, jadi gerakannya mengalir tanpa patah
-  function paint() {
-    const e = easeInOut(Math.min(1, Math.max(0, sy / g.D)));
-    bm.style.transform = `translate3d(${lerp(g.startX, g.dockX, e)}px,${lerp(g.startY, g.dockY, e)}px,0) scale(${lerp(1, g.sc, e)})`;
-    if (photo && !reduceMotion) photo.style.transform = `translate3d(0,${Math.min(sy, window.innerHeight * 1.2) * 0.2}px,0) scale(1.05)`;
-  }
-  // Mengejar posisi scroll berdasarkan waktu (bukan jumlah frame), supaya sama halusnya di 60Hz dan 120Hz
-  function tick(now) {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    last = now;
-    const t = window.scrollY;
-    sy = reduceMotion ? t : sy + (t - sy) * (1 - Math.exp(-dt / 0.09));
-    if (Math.abs(t - sy) < 0.2) sy = t;
-    paint();
-    raf = sy === t ? 0 : requestAnimationFrame(tick);
-  }
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-
-  measure(); sy = window.scrollY; paint();
-  requestAnimationFrame(() => bm.classList.add("ready"));
-  window.addEventListener("scroll", kick, { passive: true });
-  const remeasure = () => { measure(); sy = window.scrollY; paint(); };
-  window.addEventListener("resize", remeasure);
-  window.addEventListener("load", remeasure);
+  place();
+  window.addEventListener("scroll", place, { passive: true });
+  window.addEventListener("resize", place);
+  window.addEventListener("load", place);
 })();
 
 // ===== Kalimat pembuka: kata menyala satu per satu saat di-scroll =====
@@ -853,7 +766,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
   const user = $("rvUser"), av = $("rvAv"), avNote = $("rvAvNote");
   const AV_NOTE = avNote.textContent;
   let avTimer;
-  const resetAv = () => { av.textContent = "?"; avNote.textContent = AV_NOTE; };
+  const resetAv = () => { av.textContent = ""; avNote.textContent = AV_NOTE; };
   user.addEventListener("input", () => {
     clearTimeout(avTimer); resetAv(); err.textContent = "";
     const u = user.value.trim().replace(/^@/, "");
