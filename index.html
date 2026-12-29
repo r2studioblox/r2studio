@@ -90,6 +90,17 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
 .rsort button[aria-pressed="true"]{background:#F5EDE3;color:#1C1C1C}
 .rl-date{display:block;margin-top:.7rem;font-size:.8rem;color:rgba(245,237,227,.55)}
 </style>
+<meta name="color-scheme" content="only dark">
+<meta name="darkreader-lock">
+<style>:root{color-scheme:only dark}</style>
+<style>
+.stat{--c:#5BE38A;display:inline-flex;align-items:center;gap:.65rem;width:max-content;max-width:100%;margin:.8rem auto 0;align-self:center;justify-self:center;padding:.55rem 1.1rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F5EDE3;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.stat[hidden]{display:none}
+.stat i{width:.6rem;height:.6rem;flex:0 0 auto;border-radius:50%;background:var(--c);animation:napas 2.8s ease-in-out infinite}
+.stat[data-state="closed"]{--c:#FF6B61}
+.stat[data-state="full"]{--c:#FFC94A}
+@keyframes napas{0%,100%{opacity:.4;transform:scale(.8);box-shadow:0 0 0 0 var(--c)}50%{opacity:1;transform:scale(1.1);box-shadow:0 0 12px 3px var(--c)}}
+</style>
 </head>
 <body>
 
@@ -115,9 +126,10 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
       <h1 class="sr-only">r2 studio — Bloxburg Build Commission</h1>
       <div class="logo-slot" aria-hidden="true"><span class="logo"></span></div>
       <p class="hero-tag">Bloxburg Build Commission</p>
+      <div class="stat" id="stat" role="status" hidden><i aria-hidden="true"></i><span></span></div>
       <div class="hero-actions">
-        <a class="pill solid" href="#kontak">Mulai commission</a>
         <a class="pill ghost" href="#work">Lihat work</a>
+        <a class="pill solid" href="#kontak">Mulai commission</a>
       </div>
     </div>
   </div>
@@ -923,6 +935,27 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
   window.addEventListener("popstate", fromHash);
   window.addEventListener("hashchange", fromHash);
   fromHash();
+})();
+
+// ===== Status commission dari tabel studio_status (diubah lewat bot Discord) =====
+(function () {
+  const el = document.getElementById("stat");
+  async function load() {
+    try {
+      const res = await fetch("https://bihftrxbceaupljavusy.supabase.co/rest/v1/studio_status?select=is_open,slots&id=eq.1",
+        { headers: { apikey: "sb_publishable_5cIEWbaMcuK6Tzen984xQg_mNTPTQjR" }, cache: "no-store" });
+      if (!res.ok) throw new Error("status " + res.status);
+      const s = (await res.json())[0];
+      if (!s) return;
+      const state = !s.is_open ? "closed" : s.slots > 0 ? "open" : "full";
+      el.dataset.state = state;
+      el.querySelector("span").textContent = state === "closed" ? "Closed" : state === "full" ? "Open · Slot penuh"
+        : "Open · " + s.slots + (s.slots === 1 ? " slot" : " slots") + " available";
+      el.hidden = false;
+    } catch (e) { console.warn(e); }   // gagal: pil disembunyikan atau tetap isi terakhir
+  }
+  load();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 })();
 </script>
 </body>
