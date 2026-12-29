@@ -101,6 +101,11 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
 .stat[data-state="full"]{--c:#FFC94A}
 @keyframes napas{0%,100%{opacity:.4;transform:scale(.8);box-shadow:0 0 0 0 var(--c)}50%{opacity:1;transform:scale(1.1);box-shadow:0 0 12px 3px var(--c)}}
 </style>
+<style>
+body.closed a[href="#kontak"]{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+body.closed #kontak form{opacity:.4}
+#closedMsg{font-weight:700;margin-bottom:1rem}
+</style>
 </head>
 <body>
 
@@ -940,6 +945,21 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
 // ===== Status commission dari tabel studio_status (diubah lewat bot Discord) =====
 (function () {
   const el = document.getElementById("stat");
+  // Closed: semua jalan menuju form order dimatikan
+  let closed = false;
+  function setClosed(v) {
+    closed = v;
+    document.body.classList.toggle("closed", v);
+    document.querySelectorAll('a[href="#kontak"]').forEach(a => a.setAttribute("aria-disabled", v));
+    const sec = document.getElementById("kontak"), form = sec.querySelector("form");
+    if (form) form.inert = v;
+    let msg = document.getElementById("closedMsg");
+    if (!msg && form) { msg = document.createElement("p"); msg.id = "closedMsg"; msg.textContent = "Commission sedang ditutup. Cek lagi nanti ya."; form.before(msg); }
+    if (msg) msg.hidden = !v;
+  }
+  window.addEventListener("click", e => {
+    if (closed && e.target.closest('a[href="#kontak"]')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   async function load() {
     try {
       const res = await fetch("https://bihftrxbceaupljavusy.supabase.co/rest/v1/studio_status?select=is_open,slots&id=eq.1",
@@ -952,6 +972,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
       el.querySelector("span").textContent = state === "closed" ? "Closed" : state === "full" ? "Open · Slot penuh"
         : "Open · " + s.slots + (s.slots === 1 ? " slot" : " slots") + " available";
       el.hidden = false;
+      setClosed(state === "closed");
     } catch (e) { console.warn(e); }   // gagal: pil disembunyikan atau tetap isi terakhir
   }
   load();
