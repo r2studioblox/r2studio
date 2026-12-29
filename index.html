@@ -153,6 +153,21 @@ section,.projects,.reviews{padding-top:clamp(2.25rem,5vw,4.5rem);padding-bottom:
 @keyframes okIn{from{opacity:0;transform:scale(.9)}}
 @media (prefers-reduced-motion:reduce){.ok-pop,.ok-box{animation:none}}
 </style>
+<style>
+/* pil kategori selebar grid kartu */
+#cats{width:calc(100% + 8px);max-width:none;flex:0 0 auto;justify-content:space-between}
+#cats button{flex:1 1 auto;padding-left:.2rem;padding-right:.2rem}
+</style>
+<style>
+.latest{width:100%;max-width:44rem;margin:0 auto;padding-left:1rem!important;padding-right:1rem!important;padding-bottom:0!important}
+.latest[hidden]{display:none}
+.latest h2{margin-bottom:1rem;font-size:clamp(2rem,8vw,3.2rem);line-height:1;text-transform:uppercase;letter-spacing:-.045em}
+.lt-card{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.24);border-radius:1.2rem;background:#262626;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.lt-card img{width:100%;height:100%;object-fit:cover;display:block}
+.lt-cap{position:absolute;left:0;right:0;bottom:0;display:block;padding:2.2rem 1rem .85rem;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.lt-cap strong{display:block;font-size:1.35rem;line-height:1.05;text-transform:uppercase;letter-spacing:-.02em}
+.lt-cap small{font-size:.82rem;opacity:.85}
+</style>
 </head>
 <body>
 
@@ -190,7 +205,11 @@ section,.projects,.reviews{padding-top:clamp(2.25rem,5vw,4.5rem);padding-bottom:
     <div class="wrap"><p class="intro-text" id="introText">R2 Studio menghadirkan layanan desain dan pembangunan di Bloxburg dengan mengutamakan kreativitas, detail, dan kualitas.</p></div>
   </section>
 
-  <section id="projects" class="projects" data-tab="home work">
+  <section class="latest" id="latest" data-tab="home" hidden>
+  <h2>Project Terbaru</h2>
+  <button type="button" class="lt-card" id="ltCard"><img id="ltImg" alt="" loading="lazy" decoding="async"><span class="lt-cap"><strong id="ltName"></strong><small id="ltCat"></small></span></button>
+</section>
+<section id="projects" class="projects" data-tab="home work">
     <div class="pj-amb" id="pjAmb" aria-hidden="true"></div>
     <div class="wrap pj-body">
       <div class="sec-head"><h2 id="pjTitle">Projects</h2><span class="no">(01)</span></div>
@@ -432,6 +451,27 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     "zombie apocalypse": seri("zombie", 5), "blossom reverie": seri("blossom", 6)
   };
   let status = "loading";
+  let feat = { latest: null, picks: [] };
+  // Sorotan Home, diatur lewat perintah /sorotan di Discord
+  async function loadFeatured() {
+    try {
+      const res = await fetch(PF_URL.split("/rest/")[0] + "/rest/v1/studio_status?select=latest_title,pick1_title,pick2_title&id=eq.1", { headers: { apikey: PF_KEY }, cache: "no-store" });
+      if (!res.ok) throw new Error("sorotan " + res.status);
+      const s = (await res.json())[0] || {};
+      return { latest: s.latest_title, picks: [s.pick1_title, s.pick2_title].filter(Boolean) };
+    } catch (e) { console.warn(e); return { latest: null, picks: [] }; }
+  }
+  function showLatest() {
+    const k = CONFIG.karya.find(x => x.judul === feat.latest) || CONFIG.karya[0];
+    const sec = $("latest");
+    sec.hidden = !k;
+    if (!k) return;
+    $("ltImg").src = k.img;
+    $("ltImg").alt = k.judul;
+    $("ltName").textContent = k.judul;
+    $("ltCat").textContent = katLabel(k.tipe);
+    $("ltCard").onclick = () => window.r2OpenDetail && window.r2OpenDetail(k, $("ltCard"));
+  }
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const stage = $("pjStage"), ambEl = $("pjAmb"), catsEl = $("cats"), ind = $("catInd"), dotsEl = $("pjDots"), btn = $("pjBtn");
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -522,7 +562,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     }
     stage.querySelectorAll(".logo").forEach(el => { el.style.webkitMaskImage = `url(${LOGO})`; el.style.maskImage = `url(${LOGO})`; });
     // Koleksi Terbaik di Home: judul pilihan, kalau tidak ada pakai 2 terbaru
-    let pick = cards.filter((c, i) => HOME.includes(list[i].judul));
+    let pick = cards.filter((c, i) => (feat.picks.length ? feat.picks : HOME).includes(list[i].judul));
     if (!pick.length) pick = cards.slice(0, 2);
     pick.forEach(c => c.classList.add("home-pick"));
     if ("IntersectionObserver" in window) {
@@ -544,10 +584,12 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
         tipe: CAT[String(r.category).trim().toLowerCase()] || "custom",
         detail: r.detail_urls && r.detail_urls.length ? r.detail_urls : DETAIL[r.title.trim().toLowerCase()]
       }));
+      feat = await loadFeatured();
       status = "ready";
     } catch (e) { console.warn(e); status = "error"; }
     clearTimeout(timer);
     build();
+    showLatest();
     if (status === "ready" && /^#build-/.test(location.hash)) window.dispatchEvent(new PopStateEvent("popstate"));
   }
   function setCat(id) {
