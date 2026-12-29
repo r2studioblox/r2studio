@@ -73,6 +73,22 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
 .pj-stage .pcap,.pj-stage .plogo{z-index:2}
 .pnote{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:rgba(245,237,227,.65)}
 .pnote button{margin-left:.4rem;background:none;border:0;color:#F5EDE3;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.rs,.rsort{position:relative;z-index:2;width:min(40rem,calc(100% - 2.5rem));margin:0 auto .8rem;color:#F5EDE3}
+.rs{display:flex;align-items:center;gap:1.2rem;padding:1.1rem 1.25rem;border-radius:1.2rem;background:#262626;border:1px solid rgba(245,237,227,.14)}
+.rs[hidden],.rsort[hidden]{display:none}
+.rs-score{display:grid;justify-items:center}
+.rs-score strong{font-size:2.8rem;line-height:1}
+.rs-score small{color:rgba(245,237,227,.65)}
+.rs-stars{position:relative;display:inline-block;white-space:nowrap;color:rgba(255,201,74,.25)}
+.rs-stars em{position:absolute;left:0;top:0;overflow:hidden;font-style:normal;color:#FFC94A}
+.rs-bars{flex:1;display:grid;gap:.2rem;font-size:.75rem}
+.rs-row{display:grid;grid-template-columns:1.6rem 1fr 1.4rem;align-items:center;gap:.4rem}
+.rs-row i{height:.35rem;border-radius:99px;background:rgba(245,237,227,.14);overflow:hidden}
+.rs-row b{display:block;height:100%;background:#FFC94A}
+.rsort{display:flex;gap:.5rem}
+.rsort button{padding:.5rem .95rem;border-radius:99px;border:1px solid rgba(245,237,227,.3);background:none;color:#F5EDE3;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.rsort button[aria-pressed="true"]{background:#F5EDE3;color:#1C1C1C}
+.rl-date{display:block;margin-top:.7rem;font-size:.8rem;color:rgba(245,237,227,.55)}
 </style>
 </head>
 <body>
@@ -140,6 +156,8 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
     <div class="wrap">
       <div class="sec-head"><h2>Reviews</h2><span class="no">(03)</span></div>
     </div>
+    <div class="rs" id="rvSum" hidden></div>
+    <div class="rsort" id="rvSort" role="group" aria-label="Urutkan review" hidden><button type="button" data-s="new" aria-pressed="true">Terbaru</button><button type="button" data-s="high" aria-pressed="false">Tertinggi</button><button type="button" data-s="low" aria-pressed="false">Terendah</button></div>
     <div class="rl" id="rvDeck"></div>
     <button class="rl-more" id="rvMore" type="button" hidden></button>
     <button class="rv-write" id="rvWrite" type="button" data-open-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z"/></svg><span>Tulis review</span></button>
@@ -334,7 +352,7 @@ const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "Event Spaces", custom: "Custom Builds" };
 
 (function () {
-  const PF_URL = "https://bihftrxbceaupljavusy.supabase.co/rest/v1/portfolio?select=id,title,category,image_url,created_at&order=created_at.desc";
+  const PF_URL = "https://bihftrxbceaupljavusy.supabase.co/rest/v1/portfolio?select=*&order=created_at.desc";
   const PF_KEY = "sb_publishable_5cIEWbaMcuK6Tzen984xQg_mNTPTQjR";   // publishable key: aman di website, dibatasi RLS
   const CAT = { residential: "rumah", commercial: "cafe", events: "event", custom: "custom" };
   const NEUTRAL = "#787878", HOME = ["Mafia Mansion", "Circus"];
@@ -457,7 +475,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
       CONFIG.karya = (await res.json()).filter(r => r.title && r.image_url).map(r => ({
         judul: r.title, img: r.image_url, warna: NEUTRAL,
         tipe: CAT[String(r.category).trim().toLowerCase()] || "custom",
-        detail: DETAIL[r.title.trim().toLowerCase()]
+        detail: r.detail_urls && r.detail_urls.length ? r.detail_urls : DETAIL[r.title.trim().toLowerCase()]
       }));
       status = "ready";
     } catch (e) { console.warn(e); status = "error"; }
@@ -639,22 +657,44 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   let list = CONFIG.reviews || [];
   try {
-    const res = await sbFetch("?select=name,rating,build,comment,roblox&approved=eq.true&order=created_at.desc&limit=30");
-    list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment, roblox: r.roblox }));
+    const res = await sbFetch("?select=name,rating,build,comment,roblox,created_at&approved=eq.true&order=created_at.desc&limit=1000");
+    list = (await res.json()).map(r => ({ nama: r.name, bintang: r.rating, peran: r.build, teks: r.comment, roblox: r.roblox, tanggal: r.created_at }));
   } catch (e) { console.warn(e); }
+  // Ringkasan otomatis dari semua review yang sudah di-approve
+  const sum = $("rvSum"), sortBar = $("rvSort");
+  if (list.length) {
+    const avg = list.reduce((t, r) => t + r.bintang, 0) / list.length;
+    const bars = [5, 4, 3, 2, 1].map(n => {
+      const c = list.filter(r => r.bintang === n).length;
+      return `<div class="rs-row" aria-label="${n} bintang: ${c} review"><span>${n}★</span><i><b style="width:${c / list.length * 100}%"></b></i><span>${c}</span></div>`;
+    }).join("");
+    sum.innerHTML = `<div class="rs-score"><strong>${avg.toFixed(1).replace(".", ",")}</strong><span class="rs-stars" aria-hidden="true">★★★★★<em style="width:${avg * 20}%">★★★★★</em></span><small>${list.length} review</small></div><div class="rs-bars">${bars}</div>`;
+    sum.hidden = false; sortBar.hidden = list.length < 2;
+  }
   box.innerHTML = list.length ? list.map(r => `<article class="rl-item">
     <div class="rl-top"><span class="rl-av" data-rb="${esc((r.roblox || "").toLowerCase())}" aria-hidden="true">${esc(r.nama.charAt(0).toUpperCase())}</span><div class="rl-who"><div class="rl-name">${esc(r.nama)}</div><div class="rl-role">${esc(r.peran || "Klien R2 Studio")}</div></div>
     <div class="rl-stars" role="img" aria-label="${r.bintang} dari 5 bintang">${"★".repeat(r.bintang)}<span>${"★".repeat(5 - r.bintang)}</span></div></div>
-    <p>${esc(r.teks)}</p></article>`).join("") : '<p class="rl-empty">Belum ada review. Jadi yang pertama.</p>';
+    <p>${esc(r.teks)}</p>${r.tanggal ? `<time class="rl-date" datetime="${esc(r.tanggal)}">${new Date(r.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}</time>` : ""}</article>`).join("") : '<p class="rl-empty">Belum ada review. Jadi yang pertama.</p>';
   const names = [...new Set(list.map(r => r.roblox).filter(u => u && rbValid(u)))];
   if (names.length) rbAvatars(names).then(map => box.querySelectorAll("[data-rb]").forEach(el => {
     if (map[el.dataset.rb]) el.replaceChildren(rbImg(map[el.dataset.rb]));
   })).catch(e => console.warn(e));
-  const rest = [...box.children].slice(4);
-  rest.forEach(el => { el.hidden = true; });
-  more.hidden = !rest.length;
+  // Urutkan: kartu dipindah, bukan dibuat ulang, supaya foto avatar tetap ada. Data awal sudah urut terbaru.
+  const items = list.length ? [...box.children] : [];
+  let open = false;
+  function show(mode) {
+    const order = items.map((el, i) => i);
+    if (mode === "high") order.sort((x, y) => list[y].bintang - list[x].bintang || x - y);
+    if (mode === "low") order.sort((x, y) => list[x].bintang - list[y].bintang || x - y);
+    order.forEach((i, pos) => { items[i].hidden = !open && pos >= 4; box.appendChild(items[i]); });
+    sortBar.querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.s === mode));
+  }
+  let mode = "new";
+  more.hidden = items.length <= 4;
   more.textContent = "Lihat semua (" + list.length + ")";
-  more.addEventListener("click", () => { rest.forEach(el => { el.hidden = false; }); more.hidden = true; });
+  more.addEventListener("click", () => { open = true; more.hidden = true; show(mode); });
+  sortBar.addEventListener("click", e => { const btn = e.target.closest("button"); if (btn) show(mode = btn.dataset.s); });
+  show(mode);
 })();
 
 // Form review: sheet muncul dari bawah, isi lalu kirim langsung ke Supabase
