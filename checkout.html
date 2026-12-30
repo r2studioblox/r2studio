@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only dark">
+<meta name="darkreader-lock">
+<title>Checkout — R2 STUDIO</title>
+<style>
+:root{--bg:#1C1C1C;--fg:#F5EDE3;--mut:rgba(245,237,227,.62);--line:rgba(245,237,227,.18);color-scheme:only dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:34rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+[hidden]{display:none!important}
+a{color:var(--fg)}
+.back{font-weight:700;font-size:.9rem}
+h1{font-size:clamp(2rem,10vw,3rem);line-height:1;letter-spacing:-.045em;text-transform:uppercase;margin:1.2rem 0 1.4rem}
+label,legend{display:block;font-weight:700;margin-bottom:.45rem}
+fieldset{border:0;margin-bottom:1.3rem}
+.cats{display:grid;gap:.8rem}
+.cat{position:relative;display:grid;grid-template-columns:7rem 1fr;grid-template-rows:auto 1fr auto;column-gap:.85rem;margin:0;padding:.55rem;border:2px solid transparent;border-radius:1.5rem;background:#F5EDE3;color:#1C1C1C;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.cat input{position:absolute;opacity:0}
+.cat:has(input:checked){border-color:#fff;box-shadow:0 0 0 3px rgba(245,237,227,.45),0 8px 24px rgba(0,0,0,.3)}
+.cat:has(input:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.pic{grid-row:1/4;align-self:center;display:grid;place-items:center;width:7rem;aspect-ratio:1;overflow:hidden;border-radius:1.05rem;background:#e2d9ce;color:rgba(28,28,28,.55);font-size:.75rem}
+.pic img{width:100%;height:100%;object-fit:cover}
+.cat b{margin-top:.35rem;font-size:1.05rem;line-height:1.15;letter-spacing:-.02em}
+.cat small{margin-top:.25rem;padding-right:.2rem;font-weight:400;font-size:.8rem;line-height:1.35;color:rgba(28,28,28,.62)}
+.cat.hot b{padding-right:4.8rem}
+.pop{position:absolute;top:.75rem;right:.65rem;padding:.25rem .6rem;border-radius:99px;background:#FFE9B0;color:#7A5200;font-size:.7rem;font-weight:700}
+.pick{justify-self:end;display:grid;place-items:center;width:2.4rem;height:2.4rem;margin-top:.3rem;border-radius:50%;background:#1C1C1C;color:#F5EDE3;font-style:normal;font-size:1.25rem;font-weight:700}
+.pick::before{content:"+"}
+.cat input:checked~.pick{background:#2E7D4F}
+.cat input:checked~.pick::before{content:"✓"}
+.f{margin-bottom:1.1rem}
+input[type=text],input[type=url],textarea{width:100%;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.9rem;background:#262626;color:var(--fg);font:700 1rem "Helvetica Neue",Helvetica,Arial,sans-serif}
+textarea{min-height:7rem;resize:vertical}
+::placeholder{color:rgba(245,237,227,.38)}
+.who{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;font-size:.85rem;color:var(--mut)}
+.who img{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--fg);border:2px solid var(--fg)}
+.who b{color:var(--fg)}
+input[type=file]{width:100%;color:var(--mut);font:inherit}
+.prev{display:flex;gap:.6rem;margin-top:.6rem}
+.prev img{width:5.5rem;height:5.5rem;object-fit:cover;border-radius:.8rem}
+.btn{display:block;width:100%;padding:1rem;border:1px solid var(--fg);border-radius:999px;background:var(--fg);color:var(--bg);font:700 1rem "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;color:var(--fg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{min-height:1.4rem;margin-bottom:.5rem;color:#FF8A80;font-weight:700;font-size:.9rem}
+#done{text-align:center;padding-top:3rem}
+#code{display:block;margin:1rem 0 1.5rem;padding:1.2rem;border:1px dashed var(--line);border-radius:1.2rem;font-size:2.4rem;font-weight:700;letter-spacing:.06em}
+#done .btn{margin-top:.7rem}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← R2 STUDIO</a>
+<form id="form" novalidate>
+  <h1>Checkout</h1>
+  <p class="err" id="closed" hidden>Commission sedang ditutup. Cek lagi nanti ya.</p>
+  <fieldset><legend>Kategori build</legend><div class="cats" id="cats"></div></fieldset>
+  <div class="f"><label for="rb">Username Roblox</label><input type="text" id="rb" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="rbWho" role="status" hidden></div></div>
+  <div class="f"><label for="dc">Username Discord</label><input type="text" id="dc" maxlength="33" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="dcWho" role="status" hidden></div></div>
+  <div class="f"><label for="detail">Detail singkat</label><textarea id="detail" maxlength="900" placeholder="Ukuran, gaya, warna, atau tema yang kamu mau"></textarea></div>
+  <div class="f"><label for="link">Link inspo (opsional)</label><input type="url" id="link" maxlength="300" placeholder="https://"></div>
+  <div class="f"><label for="photo">Foto inspo (opsional, maks 2)</label><input type="file" id="photo" accept="image/*" multiple><div class="prev" id="prev"></div></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn" id="send">Kirim pesanan</button>
+</form>
+<section id="done" hidden>
+  <h1>Pesanan diterima!</h1>
+  <p>Simpan kode ini, lalu buka tiket di Discord dan kirim kodenya.</p>
+  <strong id="code"></strong>
+  <button type="button" class="btn" id="copy">Copy Kode</button>
+  <a class="btn ghost" href="https://discord.gg/UMc9XCwV4M" target="_blank" rel="noopener">Menuju Discord</a>
+</section>
+</main>
+<script>
+const SB = "https://bihftrxbceaupljavusy.supabase.co";
+const KEY = "sb_publishable_5cIEWbaMcuK6Tzen984xQg_mNTPTQjR";
+const FN = SB + "/functions/v1/r2-order";
+// GANTI FOTO CARD DI SINI (rasio 1:1). "db" = nama kategori di tabel portfolio.
+const CATS = [
+  { name: "Commercial", db: "Commercial", img: "assets/checkout/commercial.jpg", desc: "Cafe, restoran, hotel, toko, studio, dan kompleks komersial." },
+  { name: "Residential", db: "Residential", img: "assets/checkout/residential.jpg", desc: "Rumah, villa, apartemen, townhouse, dan cluster." },
+  { name: "Events", db: "Events", img: "assets/checkout/events.jpg", desc: "Pesta, festival, carnival, gathering, dan perayaan khusus." },
+  { name: "Custom Builds", db: "Custom", img: "assets/checkout/custom.jpg", desc: "Karakter kustom, lanskap, bangunan bertema, bangunan fiksi, replika, dan properti dekoratif." }
+];
+const $ = id => document.getElementById(id);
+let photos = [], closed = false, busy = false, preparing = false;
+
+$("cats").innerHTML = CATS.map(c => `<label class="cat"><input type="radio" name="cat" value="${c.name}"><span class="pic"><img src="${c.img}" alt="" loading="lazy" onerror="this.replaceWith('Foto 1:1')"></span><b>${c.name}</b><small>${c.desc}</small><i class="pick" aria-hidden="true"></i></label>`).join("");
+
+const get = path => fetch(SB + "/rest/v1/" + path, { headers: { apikey: KEY } }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+// Popular: kategori dengan project terbanyak (maks 2 kalau seri)
+get("portfolio?select=category").then(rows => {
+  const n = CATS.map(c => rows.filter(r => String(r.category).trim().toLowerCase() === c.db.toLowerCase()).length);
+  const max = Math.max(...n);
+  if (!max) return;
+  CATS.map((c, i) => i).filter(i => n[i] === max).slice(0, 2).forEach(i => {
+    const b = document.createElement("span"); b.className = "pop"; b.textContent = "Popular";
+    $("cats").children[i].appendChild(b); $("cats").children[i].classList.add("hot");
+  });
+}).catch(console.warn);
+
+get("studio_status?select=is_open&id=eq.1").then(r => {
+  if (r[0] && !r[0].is_open) { closed = true; $("closed").hidden = false; $("send").disabled = true; }
+}).catch(console.warn);
+
+// Preview profil: debounce 500ms dan saat blur
+function profile(inputId, boxId, field, missing) {
+  const input = $(inputId), box = $(boxId);
+  let timer, last = "";
+  async function look() {
+    clearTimeout(timer);
+    const name = input.value.trim().replace(/^@/, "");
+    if (name === last) return;
+    last = name;
+    if (name.length < 2) { box.hidden = true; return; }
+    box.hidden = false; box.textContent = "Mencari…";
+    try {
+      const r = await fetch(FN, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ [field]: name }) });
+      if (!r.ok) throw new Error(r.status);
+      const u = await r.json();
+      if (name !== last) return;
+      if (!u) { box.textContent = missing; return; }
+      const img = new Image(); img.alt = ""; if (u.avatarUrl) img.src = u.avatarUrl;
+      const b = document.createElement("b"); b.textContent = u.displayName;
+      box.replaceChildren(img, b);
+    } catch (e) {
+      if (name !== last) return;
+      last = ""; box.textContent = "Preview belum bisa dimuat.";
+    }
+  }
+  input.addEventListener("input", () => { clearTimeout(timer); box.hidden = true; last = ""; timer = setTimeout(look, 500); });
+  input.addEventListener("blur", look);
+}
+profile("rb", "rbWho", "roblox_username", "Username Roblox tidak ditemukan.");
+profile("dc", "dcWho", "discord_username", "Akun tidak ditemukan. Pastikan sudah join server Discord R2 STUDIO.");
+
+// Kompres foto ke JPEG (sisi terpanjang 1600px)
+async function compress(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .82));
+    if (!blob || blob.size >= 5e6) throw new Error("besar");
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+$("photo").addEventListener("change", async e => {
+  const files = [...e.target.files];
+  $("err").textContent = files.length > 2 ? "Maksimal 2 foto, hanya 2 pertama yang dipakai." : "";
+  preparing = true; photos = []; $("prev").replaceChildren();
+  for (const f of files.slice(0, 2)) {
+    try {
+      const b = await compress(f); photos.push(b);
+      const i = new Image(); i.alt = "Foto inspo"; i.src = URL.createObjectURL(b); $("prev").appendChild(i);
+    } catch (_) { $("err").textContent = "Ada foto yang tidak bisa dipakai. Coba foto lain (JPG/PNG)."; }
+  }
+  preparing = false;
+});
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (busy || closed) return;
+  const cat = document.querySelector('input[name="cat"]:checked');
+  const rb = $("rb").value.trim().replace(/^@/, ""), dc = $("dc").value.trim().replace(/^@/, "");
+  const detail = $("detail").value.trim(), link = $("link").value.trim();
+  const problem = !cat ? "Pilih kategori build dulu." : !/^[A-Za-z0-9_]{3,20}$/.test(rb) ? "Username Roblox belum benar." :
+    dc.length < 2 ? "Isi username Discord." : !detail ? "Isi detail singkat." :
+    link && !/^https?:\/\/\S+$/i.test(link) ? "Link inspo harus diawali https://" : preparing ? "Foto masih diproses, tunggu sebentar." : "";
+  $("err").textContent = problem;
+  if (problem) return;
+  const form = new FormData();
+  Object.entries({ roblox_username: rb, discord_username: dc, category: cat.value, detail, inspo_link: link }).forEach(([k, v]) => form.append(k, v));
+  photos.forEach((b, i) => form.append("photos", b, "inspo-" + (i + 1) + ".jpg"));
+  busy = true; $("send").disabled = true; $("send").textContent = "Mengirim…";
+  try {
+    const r = await fetch(FN, { method: "POST", headers: { apikey: KEY }, body: form });
+    const data = await r.json();
+    if (!r.ok || !data.code) throw new Error(data.error || "Pesanan belum terkirim. Coba lagi.");
+    $("code").textContent = data.code; $("form").hidden = true; $("done").hidden = false; scrollTo(0, 0);
+  } catch (x) {
+    $("err").textContent = x instanceof TypeError ? "Koneksi bermasalah. Coba lagi." : x.message;
+    busy = false; $("send").disabled = false; $("send").textContent = "Kirim pesanan";
+  }
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "Tersalin ✓"; }
+  catch (_) { getSelection().selectAllChildren($("code")); $("copy").textContent = "Tahan kodenya untuk menyalin"; }
+});
+</script>
+</body>
+</html>
