@@ -13,7 +13,8 @@ body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Helvetica
 main{max-width:34rem;margin:0 auto;padding:1.25rem 1rem 3rem}
 [hidden]{display:none!important}
 a{color:var(--fg)}
-.back{font-weight:700;font-size:.9rem}
+.back{display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:50%;color:var(--fg);background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 20px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.back svg{width:1.05rem;height:1.05rem}
 h1{font-size:clamp(2rem,10vw,3rem);line-height:1;letter-spacing:-.045em;text-transform:uppercase;margin:1.2rem 0 1.4rem}
 label,legend{display:block;font-weight:700;margin-bottom:.45rem}
 fieldset{border:0;margin-bottom:1.3rem}
@@ -49,17 +50,22 @@ input[type=file]{width:100%;color:var(--mut);font:inherit}
 #done{text-align:center;padding-top:3rem}
 #code{display:block;margin:1rem 0 1.5rem;padding:1.2rem;border:1px dashed var(--line);border-radius:1.2rem;font-size:2.4rem;font-weight:700;letter-spacing:.06em}
 #done .btn{margin-top:.7rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.row input[type=text]{flex:1 1 0;min-width:0}
+.row .who{flex:0 0 auto;margin:0;flex-direction:column;gap:.2rem;width:4.6rem;text-align:center;font-size:.72rem;line-height:1.2}
+.row .who b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .who.msg{flex:1 0 100%;width:auto;text-align:left;font-size:.85rem}
 </style>
 </head>
 <body>
 <main>
-<a class="back" href="index.html">← R2 STUDIO</a>
+<a class="back" href="index.html" aria-label="Kembali ke R2 STUDIO"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 4 8l6 6"/></svg></a>
 <form id="form" novalidate>
   <h1>Checkout</h1>
   <p class="err" id="closed" hidden>Commission sedang ditutup. Cek lagi nanti ya.</p>
   <fieldset><legend>Kategori build</legend><div class="cats" id="cats"></div></fieldset>
-  <div class="f"><label for="rb">Username Roblox</label><input type="text" id="rb" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="rbWho" role="status" hidden></div></div>
-  <div class="f"><label for="dc">Username Discord</label><input type="text" id="dc" maxlength="33" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="dcWho" role="status" hidden></div></div>
+  <div class="f"><label for="rb">Username Roblox</label><div class="row"><input type="text" id="rb" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="rbWho" role="status" hidden></div></div></div>
+  <div class="f"><label for="dc">Username Discord</label><div class="row"><input type="text" id="dc" maxlength="33" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="contoh: ryanbuilds"><div class="who" id="dcWho" role="status" hidden></div></div></div>
   <div class="f"><label for="detail">Detail singkat</label><textarea id="detail" maxlength="900" placeholder="Ukuran, gaya, warna, atau tema yang kamu mau"></textarea></div>
   <div class="f"><label for="link">Link inspo (opsional)</label><input type="url" id="link" maxlength="300" placeholder="https://"></div>
   <div class="f"><label for="photo">Foto inspo (opsional, maks 2)</label><input type="file" id="photo" accept="image/*" multiple><div class="prev" id="prev"></div></div>
@@ -123,7 +129,7 @@ function profile(inputId, boxId, field, missing) {
     if (name === last) return;
     last = name;
     if (name.length < 2) { box.hidden = true; return; }
-    box.hidden = false; box.textContent = "Mencari…";
+    box.hidden = false; box.textContent = "Mencari…"; box.classList.add("msg");
     try {
       const r = await fetch(FN, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ [field]: name }) });
       if (!r.ok) throw new Error(r.status);
@@ -132,7 +138,7 @@ function profile(inputId, boxId, field, missing) {
       if (!u) { box.textContent = missing; return; }
       const img = new Image(); img.alt = ""; if (u.avatarUrl) img.src = u.avatarUrl;
       const b = document.createElement("b"); b.textContent = u.displayName;
-      box.replaceChildren(img, b);
+      box.classList.remove("msg"); box.replaceChildren(img, b);
     } catch (e) {
       if (name !== last) return;
       last = ""; box.textContent = "Preview belum bisa dimuat.";
