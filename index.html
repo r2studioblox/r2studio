@@ -102,7 +102,7 @@ body[data-view="home"] .cats-wrap,body[data-view="home"] #pjBtn,body[data-view="
 @keyframes napas{0%,100%{opacity:.4;transform:scale(.8);box-shadow:0 0 0 0 var(--c)}50%{opacity:1;transform:scale(1.1);box-shadow:0 0 12px 3px var(--c)}}
 </style>
 <style>
-body.closed a[href="#kontak"]{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+body.closed a[href="#kontak"],body.closed a[href^="checkout.html"]{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
 body.closed #kontak form{opacity:.4}
 #closedMsg{font-weight:700;margin-bottom:1rem}
 </style>
@@ -209,7 +209,7 @@ body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!impor
       <div class="stat" id="stat" role="status" hidden><i aria-hidden="true"></i><span></span></div>
       <div class="hero-actions">
         <a class="pill ghost" href="#work">Lihat work</a>
-        <a class="pill solid" href="#kontak">Mulai commission</a>
+        <a class="pill solid" href="checkout.html">Mulai commission</a>
       </div>
     </div>
   </div>
@@ -234,7 +234,7 @@ body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!impor
       <div class="pj-stage" id="pjStage" tabindex="0" role="region" aria-label="Hasil build"></div>
     </div>
     <a class="pj-all" href="#work">Lihat semua work</a>
-    <a class="pbtn" id="pjBtn" href="#kontak">Pesan</a>
+    <a class="pbtn" id="pjBtn" href="checkout.html">Pesan</a>
     <div class="pj-dots" id="pjDots"></div>
     
   </section>
@@ -327,7 +327,7 @@ body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!impor
         <p id="dpCat" data-dp></p>
       </header>
       <div class="dp-list" id="dpList"></div>
-      <div class="dp-order-wrap" data-dp><a class="pbtn dp-order" id="dpOrder" href="#kontak">Pesan</a></div>
+      <div class="dp-order-wrap" data-dp><a class="pbtn dp-order" id="dpOrder" href="checkout.html">Pesan</a></div>
     </div>
   </div>
 </div>
@@ -984,13 +984,9 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
 
   back.addEventListener("click", close);
   orderBtn.addEventListener("click", e => {
-    e.preventDefault();
-    if (current) {
-      if (ORDER_TIPE[current.tipe]) $("fJenis").value = ORDER_TIPE[current.tipe];
-      window.orderRef = current.judul;
-    }
-    close();
-    setTimeout(() => (window.r2Tab("kontak"), $("kontak")).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }), 120);
+    // ke halaman checkout, bawa kategori dan nama build yang sedang dilihat
+    if (document.body.classList.contains("closed")) { e.preventDefault(); return; }
+    if (current) orderBtn.href = "checkout.html?kategori=" + encodeURIComponent(current.tipe) + "&ref=" + encodeURIComponent(current.judul);
   });
   document.addEventListener("keydown", e => {
     if (!dp.classList.contains("open") || document.getElementById("rvModal").classList.contains("open")) return;
@@ -1056,7 +1052,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
   function setClosed(v) {
     closed = v;
     document.body.classList.toggle("closed", v);
-    document.querySelectorAll('a[href="#kontak"]').forEach(a => a.setAttribute("aria-disabled", v));
+    document.querySelectorAll('a[href="#kontak"],a[href^="checkout.html"]').forEach(a => a.setAttribute("aria-disabled", v));
     const sec = document.getElementById("kontak"), form = sec.querySelector("form");
     if (form) form.inert = v;
     let msg = document.getElementById("closedMsg");
@@ -1064,7 +1060,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     if (msg) msg.hidden = !v;
   }
   window.addEventListener("click", e => {
-    if (closed && e.target.closest('a[href="#kontak"]')) { e.preventDefault(); e.stopPropagation(); }
+    if (closed && e.target.closest('a[href="#kontak"],a[href^="checkout.html"]')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   async function load() {
     try {
