@@ -74,16 +74,16 @@ input[type=file]{width:100%;color:var(--mut);font:inherit}
 </form>
 <section id="done" hidden>
   <h1>Pesanan diterima!</h1>
-  <p>Simpan kode ini, lalu buka tiket di Discord dan kirim kodenya.</p>
+  <p>Pesananmu berhasil dikirim.</p>
   <strong id="code"></strong>
-  <button type="button" class="btn" id="copy">Copy Kode</button>
-  <a class="btn ghost" href="https://discord.gg/UMc9XCwV4M" target="_blank" rel="noopener">Menuju Discord</a>
+  <a class="btn" id="toDiscord" target="_blank" rel="noopener">Menuju Discord</a>
 </section>
 </main>
 <script>
 const SB = "https://bihftrxbceaupljavusy.supabase.co";
 const KEY = "sb_publishable_5cIEWbaMcuK6Tzen984xQg_mNTPTQjR";
 const FN = SB + "/functions/v1/r2-order";
+const DISCORD_URL = "https://discord.gg/UMc9XCwV4M";   // GANTI LINK DISCORD DI SINI
 // GANTI FOTO CARD DI SINI (rasio 1:1). "db" = nama kategori di tabel portfolio.
 const CATS = [
   { name: "Commercial", db: "Commercial", img: "assets/checkout/commercial.jpg", desc: "Cafe, restoran, hotel, toko, studio, dan kompleks komersial." },
@@ -201,10 +201,7 @@ $("form").addEventListener("submit", async e => {
     busy = false; $("send").disabled = false; $("send").textContent = "Kirim pesanan";
   }
 });
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "Tersalin ✓"; }
-  catch (_) { getSelection().selectAllChildren($("code")); $("copy").textContent = "Tahan kodenya untuk menyalin"; }
-});
+$("toDiscord").href = DISCORD_URL;
 </script>
 </body>
 </html>
