@@ -236,7 +236,7 @@ body[data-view="home"] #pjStage .pcard.home-pick{order:var(--trend)}
 <style id="judul">
 main h2.poster{display:block!important;flex:1 1 100%;width:100%;min-width:0;margin:0 0 1rem!important;padding:0!important;line-height:0!important;transform:none}
 h2.poster svg{display:block;width:100%;height:auto;overflow:visible}
-h2.poster svg + svg{margin-top:2.6%}
+h2.poster svg + svg{margin-top:2%}
 h2.poster text{font-family:"Anton","Oswald","HelveticaNeue-CondensedBlack","Arial Narrow",Impact,sans-serif;font-weight:400;letter-spacing:0;fill:#F5EDE3}
 h2.poster svg:nth-of-type(2) text{fill:#F5EDE3}
 h2.poster:has(svg:only-of-type) text{fill:#F5EDE3}
@@ -1236,7 +1236,7 @@ function popupOk() {
 (function () {
   const FONT = '"Anton","Oswald","HelveticaNeue-CondensedBlack","Arial Narrow",Impact,sans-serif';
   const ctx = document.createElement("canvas").getContext("2d");
-  const CAP = 400;   // tinggi huruf per baris, dari lebar 1000
+  const CAP = 250;   // tinggi huruf per baris (dari lebar 1000): kecilkan/besarkan di sini
   const heads = [...document.querySelectorAll("main h2")];
   function render(h2) {
     const title = h2.dataset.title;
