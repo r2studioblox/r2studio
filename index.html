@@ -2,10 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>r2 studio — Bloxburg Build Commission</title>
 <meta name="description" content="R2 Studio menghadirkan layanan desain dan pembangunan di Bloxburg: residential, café &amp; commercial, event spaces, dan custom builds. Buka tiket di Discord kami untuk diskusi dan penawaran.">
-<meta name="theme-color" content="#1C1C1C">
+<meta name="theme-color" content="#F5EDE3">
 <meta property="og:type" content="website">
 <meta property="og:title" content="r2 studio — Bloxburg Build Commission">
 <meta property="og:description" content="Layanan desain dan pembangunan di Bloxburg: residential, café &amp; commercial, event spaces, dan custom builds.">
@@ -192,10 +192,20 @@ body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!impor
 .like[aria-busy="true"]{cursor:progress}
 .like:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
-<style id="header-fix">
-/* tutup celah di atas header (area status bar) dan isi yang tembus saat di-scroll */
-.top::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:6rem;background:#1C1C1C;pointer-events:none}
-.top.solid::before{background:linear-gradient(#1C1C1C calc(100% - 2.5rem),rgba(28,28,28,0))}
+<style id="header-glass">
+html{background-color:#F5EDE3}
+body{background-color:#1C1C1C;min-height:100vh}
+header.top{position:sticky;top:0;left:0;right:0;margin:0;z-index:20;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:4px;color:#1C1C1C;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(245,237,227,0) 45%),rgba(245,237,227,.86);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 24px rgba(28,28,28,.08)}
+header.top::before,header.top::after{content:none}
+header.top .pb{display:none}
+header.top .bar{height:3.5rem;border-bottom:0}
+header.top .brandmark,header.top .brandmark .logo{color:#1C1C1C}
+header.top .bar ul a{color:#1C1C1C;opacity:.62}
+header.top .bar ul a[aria-current="page"]{opacity:1;border-color:#1C1C1C}
+.hero{margin-top:calc(-1 * (env(safe-area-inset-top,0px) + 73px))}
 </style>
 </head>
 <body>
@@ -1169,14 +1179,6 @@ function popupOk() {
   const tutup = () => { d.hidden = true; };
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) tutup(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
-})();
-
-// header jadi solid setelah di-scroll; di puncak halaman tetap transparan seperti semula
-(function () {
-  const top = document.querySelector("header.top");
-  const paint = () => top.classList.toggle("solid", scrollY > 8);
-  addEventListener("scroll", paint, { passive: true });
-  paint();
 })();
 </script>
 </body>
