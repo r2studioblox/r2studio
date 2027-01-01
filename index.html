@@ -231,6 +231,20 @@ body:not([data-view="home"]) main{padding-top:calc(var(--head) + 4.5rem)}
 body[data-view="home"] #pjStage .pcard.home-pick{order:var(--trend)}
 #pjStage .plogo{display:none}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style id="judul">
+main h2.poster{display:block!important;flex:1 1 100%;width:100%;min-width:0;margin:0 0 1rem!important;padding:0!important;line-height:0!important;transform:none}
+h2.poster svg{display:block;width:100%;height:auto;overflow:visible}
+h2.poster svg + svg{margin-top:2.6%}
+h2.poster text{font-family:"Anton","Oswald","HelveticaNeue-CondensedBlack","Arial Narrow",Impact,sans-serif;font-weight:400;letter-spacing:0;fill:#E09F3E}
+h2.poster svg:nth-of-type(2) text{fill:#9E2A2B}
+h2.poster:has(svg:only-of-type) text{fill:#E09F3E}
+</style>
+<style>
+/* judul Work/Trending selebar grid kartu */
+body #projects .sec-head,body[data-view="home"] #projects .sec-head{padding:0!important;margin:0 -4px 1rem!important;width:calc(100% + 8px)!important;max-width:none!important}
+</style>
 </head>
 <body>
 
@@ -1215,6 +1229,34 @@ function popupOk() {
   const tutup = () => { d.hidden = true; };
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) tutup(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
+})();
+
+// ===== Judul poster: tiap kata satu baris, semua baris selebar penuh =====
+(function () {
+  const FONT = '"Anton","Oswald","HelveticaNeue-CondensedBlack","Arial Narrow",Impact,sans-serif';
+  const ctx = document.createElement("canvas").getContext("2d");
+  const CAP = 400;   // tinggi huruf per baris, dari lebar 1000
+  const heads = [...document.querySelectorAll("main h2")];
+  function render(h2) {
+    const title = h2.dataset.title;
+    ctx.font = "400 200px " + FONT;
+    const ratio = (ctx.measureText("H").actualBoundingBoxAscent || 146) / 200;
+    h2.setAttribute("aria-label", title);
+    h2.classList.add("poster");
+    h2.innerHTML = title.toUpperCase().split(/\s+/).map(word =>
+      `<svg viewBox="0 0 1000 ${CAP}" aria-hidden="true" focusable="false"><text x="0" y="${CAP}" font-size="${Math.round(CAP / ratio)}" textLength="1000" lengthAdjust="spacingAndGlyphs">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text></svg>`).join("");
+  }
+  heads.forEach(h2 => {
+    const check = () => {
+      if (h2.querySelector("svg")) return;
+      const t = h2.textContent.trim();
+      if (t) { h2.dataset.title = t; render(h2); }
+    };
+    check();
+    new MutationObserver(check).observe(h2, { childList: true, characterData: true, subtree: true });   // judul Work/Trending diganti lewat JS
+  });
+  const again = () => heads.forEach(h2 => h2.dataset.title && render(h2));
+  if (document.fonts) document.fonts.load('400 200px "Anton"').then(again).catch(() => {});
 })();
 </script>
 </body>
