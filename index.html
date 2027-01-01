@@ -181,6 +181,22 @@ main section h2,.latest h2,.projects h2,.builder-sec h2,.reviews h2,#syarat h2,#
 body[data-view="home"] #projects .sec-head{padding:0!important;margin:0 0 1rem -4px!important;justify-content:flex-start}
 body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!important}
 </style>
+<style>
+.lt-wrap{position:relative}
+.like{position:absolute;z-index:4;top:.6rem;left:.6rem;display:inline-flex;align-items:center;gap:.35rem;min-height:2.1rem;padding:.3rem .7rem;border-radius:999px;color:#fff;font:700 .8rem var(--font);cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(20,20,20,.32));border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.35);text-shadow:0 1px 3px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.like:active{transform:scale(.92)}
+.like svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.like[aria-pressed="true"] svg{fill:#FF5A6E;stroke:#FF5A6E}
+.like[aria-busy="true"]{cursor:progress}
+.like:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<style id="header-fix">
+/* tutup celah di atas header (area status bar) dan isi yang tembus saat di-scroll */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:6rem;background:#1C1C1C;pointer-events:none}
+.top.solid::before{background:linear-gradient(#1C1C1C calc(100% - 2.5rem),rgba(28,28,28,0))}
+</style>
 </head>
 <body>
 
@@ -220,7 +236,7 @@ body[data-view="home"] #projects .sec-head h2{margin:0!important;padding:0!impor
 
   <section class="latest" id="latest" data-tab="home" hidden>
   <h2>Project Terbaru</h2>
-  <button type="button" class="lt-card" id="ltCard"><img id="ltImg" alt="" loading="lazy" decoding="async"><span class="lt-cap"><strong id="ltName"></strong><small id="ltCat"></small></span></button>
+  <div class="lt-wrap"><button type="button" class="lt-card" id="ltCard"><img id="ltImg" alt="" loading="lazy" decoding="async"><span class="lt-cap"><strong id="ltName"></strong><small id="ltCat"></small></span></button><span id="ltLike"></span></div>
 </section>
 <section id="projects" class="projects" data-tab="home work">
     <div class="pj-amb" id="pjAmb" aria-hidden="true"></div>
@@ -479,6 +495,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     const sec = $("latest");
     sec.hidden = !k;
     if (!k) return;
+    $("ltLike").innerHTML = likeHTML(k);
     $("ltImg").src = k.img;
     $("ltImg").alt = k.judul;
     $("ltName").textContent = k.judul;
@@ -513,11 +530,69 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
   }
 
   // Kartu
+  // ===== Like =====
+  const SB_REST = PF_URL.split("/rest/")[0] + "/rest/v1/";
+  const newId = () => "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  let clientId;
+  try { clientId = localStorage.getItem("r2_client"); if (!clientId) localStorage.setItem("r2_client", clientId = newId()); }
+  catch (_) { clientId = newId(); }
+  const likes = new Map(), busy = new Set();   // id -> { n, liked }
+  const likeOf = id => likes.get(id) || { n: 0, liked: false };
+  const rpc = async (fn, body) => {
+    const res = await fetch(SB_REST + "rpc/" + fn, { method: "POST", headers: { apikey: PF_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(fn + " " + res.status);
+    return res.json();
+  };
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8.5-5-8.5-11.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.7c0 6.2-8.5 11.2-8.5 11.2z"/></svg>';
+  function likeLabel(k, s) { return (s.liked ? "Batal suka " : "Suka ") + k.judul + ", " + s.n + " suka"; }
+  const likeHTML = k => {
+    const s = likeOf(k.id);
+    return `<button type="button" class="like" data-like="${k.id}" aria-pressed="${s.liked}" aria-label="${esc(likeLabel(k, s))}" title="${s.liked ? "Batal suka" : "Suka"}">${HEART}<span>${s.n}</span></button>`;
+  };
+  function paintLike(id) {
+    const k = CONFIG.karya.find(x => x.id === id), s = likeOf(id);
+    if (!k) return;
+    document.querySelectorAll(`[data-like="${id}"]`).forEach(b => {
+      b.setAttribute("aria-pressed", s.liked);
+      b.setAttribute("aria-label", likeLabel(k, s));
+      b.title = s.liked ? "Batal suka" : "Suka";
+      b.setAttribute("aria-busy", busy.has(id));
+      b.querySelector("span").textContent = s.n;
+    });
+  }
+  async function loadLikes() {
+    try {
+      (await rpc("get_portfolio_likes", { p_client: clientId })).forEach(r => {
+        if (!busy.has(r.portfolio_id)) likes.set(r.portfolio_id, { n: r.total, liked: r.liked });
+      });
+      CONFIG.karya.forEach(k => paintLike(k.id));
+    } catch (e) { console.warn(e); }
+  }
+  async function toggleLike(id) {
+    if (busy.has(id)) return;                        // cegah spam klik
+    const before = likeOf(id), liked = !before.liked;
+    busy.add(id);
+    likes.set(id, { n: Math.max(0, before.n + (liked ? 1 : -1)), liked });   // optimistic
+    paintLike(id);
+    try { likes.set(id, { n: await rpc("set_portfolio_like", { p_id: id, p_client: clientId, p_liked: liked }), liked }); }
+    catch (e) { console.warn(e); likes.set(id, before); }
+    busy.delete(id);
+    paintLike(id);
+  }
+  // fase capture: klik/Enter pada tombol like tidak sampai ke kartu
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".like");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    toggleLike(+b.dataset.like);
+  }, true);
+  document.addEventListener("keydown", e => { if (e.target.closest(".like")) e.stopPropagation(); }, true);
+
   const cardHTML = k => {
     const [r, g, b] = hexRgb(k.warna);
     return `<article class="pcard" style="--rgb:${r},${g},${b}" tabindex="0" role="button" aria-label="Lihat ${esc(k.judul)}">` +
       `<img class="pimg" src="${esc(k.img)}" alt="${esc(k.judul)}, build ${esc(katLabel(k.tipe))}" loading="lazy" decoding="async" draggable="false">` +
-      `<span class="pfrost"></span><div class="pshade"></div><span class="plogo" aria-hidden="true"><span class="logo"></span></span>` +
+      likeHTML(k) + `<span class="pfrost"></span><div class="pshade"></div><span class="plogo" aria-hidden="true"><span class="logo"></span></span>` +
       `<div class="pcap"><h3>${esc(k.judul)}</h3><p>${esc(katLabel(k.tipe))}</p></div></article>`;
   };
   const note = (msg, retry) => `<div class="pnote" role="status">${msg}${retry ? ' <button type="button" id="pjRetry">Coba lagi</button>' : ""}</div>`;
@@ -593,7 +668,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
       const res = await fetch(PF_URL, { headers: { apikey: PF_KEY }, signal: ctrl.signal });
       if (!res.ok) throw new Error("portfolio " + res.status);
       CONFIG.karya = (await res.json()).filter(r => r.title && r.image_url).map(r => ({
-        judul: r.title, img: r.image_url, warna: NEUTRAL,
+        id: r.id, judul: r.title, img: r.image_url, warna: NEUTRAL,
         tipe: CAT[String(r.category).trim().toLowerCase()] || "custom",
         detail: r.detail_urls && r.detail_urls.length ? r.detail_urls : DETAIL[r.title.trim().toLowerCase()]
       }));
@@ -603,6 +678,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     clearTimeout(timer);
     build();
     showLatest();
+    if (status === "ready") loadLikes();
     if (status === "ready" && /^#build-/.test(location.hash)) window.dispatchEvent(new PopStateEvent("popstate"));
   }
   function setCat(id) {
@@ -1093,6 +1169,14 @@ function popupOk() {
   const tutup = () => { d.hidden = true; };
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) tutup(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
+})();
+
+// header jadi solid setelah di-scroll; di puncak halaman tetap transparan seperti semula
+(function () {
+  const top = document.querySelector("header.top");
+  const paint = () => top.classList.toggle("solid", scrollY > 8);
+  addEventListener("scroll", paint, { passive: true });
+  paint();
 })();
 </script>
 </body>
