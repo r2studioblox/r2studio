@@ -227,6 +227,10 @@ body:not([data-view="home"]) main{padding-top:calc(var(--head) + 4.5rem)}
   header.top::before{background:rgba(28,28,28,.4)}
 }
 </style>
+<style>
+body[data-view="home"] #pjStage .pcard.home-pick{order:var(--trend)}
+#pjStage .plogo{display:none}
+</style>
 </head>
 <body>
 
@@ -598,6 +602,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
         if (!busy.has(r.portfolio_id)) likes.set(r.portfolio_id, { n: r.total, liked: r.liked });
       });
       CONFIG.karya.forEach(k => paintLike(k.id));
+      trending();
     } catch (e) { console.warn(e); }
   }
   async function toggleLike(id) {
@@ -610,6 +615,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     catch (e) { console.warn(e); likes.set(id, before); }
     busy.delete(id);
     paintLike(id);
+    trending();
   }
   // fase capture: klik/Enter pada tombol like tidak sampai ke kartu
   document.addEventListener("click", e => {
@@ -619,6 +625,17 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
     toggleLike(+b.dataset.like);
   }, true);
   document.addEventListener("keydown", e => { if (e.target.closest(".like")) e.stopPropagation(); }, true);
+
+  // Trending Now di Home: 2 project dengan like terbanyak (seri: yang terbaru)
+  function trending() {
+    const top = [...CONFIG.karya].sort((a, b) => likeOf(b.id).n - likeOf(a.id).n).slice(0, 2);
+    cards.forEach((c, i) => {
+      const rank = top.indexOf(list[i]);
+      c.classList.toggle("home-pick", rank >= 0);
+      c.style.setProperty("--trend", Math.max(rank, 0));
+    });
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && status === "ready") loadLikes(); });
 
   const cardHTML = k => {
     const [r, g, b] = hexRgb(k.warna);
@@ -681,10 +698,7 @@ const ORDER_TIPE = { rumah: "Residential", cafe: "Café & Commercial", event: "E
       cards = list.length ? [...stage.children] : [];
     }
     stage.querySelectorAll(".logo").forEach(el => { el.style.webkitMaskImage = `url(${LOGO})`; el.style.maskImage = `url(${LOGO})`; });
-    // Koleksi Terbaik di Home: judul pilihan, kalau tidak ada pakai 2 terbaru
-    let pick = cards.filter((c, i) => (feat.picks.length ? feat.picks : HOME).includes(list[i].judul));
-    if (!pick.length) pick = cards.slice(0, 2);
-    pick.forEach(c => c.classList.add("home-pick"));
+    trending();
     if ("IntersectionObserver" in window) {
       tintIO = new IntersectionObserver(es => es.forEach(en => {
         if (en.isIntersecting) { tintIO.unobserve(en.target); tint(en.target, list[cards.indexOf(en.target)]); }
@@ -1128,7 +1142,7 @@ const rbImg = url => { const i = new Image(); i.alt = ""; i.src = url; return i;
     document.body.dataset.view = t;
     document.querySelectorAll("[data-tab]").forEach(el => el.classList.toggle("off", !el.dataset.tab.split(" ").includes(t)));
     document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === t ? "page" : "false"));
-    $("pjTitle").textContent = t === "home" ? "Koleksi Terbaik" : "Work";
+    $("pjTitle").textContent = t === "home" ? "Trending Now" : "Work";
     if (t === "home") { const all = document.querySelector('#cats button[data-id="all"]'); if (all) all.click(); }
     window.dispatchEvent(new Event("resize"));
     window.dispatchEvent(new Event("scroll"));
