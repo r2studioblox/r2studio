@@ -259,6 +259,30 @@ header.top .stat[data-state="open"]{--c:#1F8A4C}
 header.top .stat[data-state="full"]{--c:#C98200}
 header.top .stat[data-state="closed"]{--c:#F5EDE3;background:#4F0803;color:#F5EDE3}
 </style>
+<style id="desktop">
+@media (min-width:900px){
+  /* judul satu kata jangan sebesar layar */
+  main h2.poster{max-width:24rem}
+  body #projects .sec-head,body[data-view="home"] #projects .sec-head{width:100%!important;margin:0 0 2rem!important}
+  #reviews h2.poster,#syarat h2.poster,.builder-sec h2.poster{margin-left:auto!important;margin-right:auto!important}
+  #reviews .sec-head{width:100%}
+  /* Work: 4 kartu sebaris */
+  #projects .wrap.pj-body,#projects .pj-wrap{width:min(1200px,calc(100% - 4rem));max-width:none;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+  #projects .cats-wrap{justify-content:flex-start}
+  #projects #cats{width:38rem;max-width:100%}
+  #pjStage{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  /* Home: judul di kiri, kartu di sebelahnya */
+  #latest:not(.off):not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:3rem;align-items:center;width:min(1200px,calc(100% - 4rem));max-width:none;margin:0 auto;padding-left:0!important;padding-right:0!important}
+  #latest h2.poster{max-width:none;margin:0!important}
+  body[data-view="home"] #projects{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto;column-gap:3rem;align-content:center;width:min(1200px,calc(100% - 4rem));margin-left:auto;margin-right:auto}
+  body[data-view="home"] #projects .wrap.pj-body{grid-column:1;grid-row:1;width:100%;margin:0;align-self:center}
+  body[data-view="home"] #projects .sec-head{margin:0!important}
+  body[data-view="home"] #pjTitle{max-width:none}
+  body[data-view="home"] #projects .pj-wrap{grid-column:2;grid-row:1;width:100%;margin:0}
+  body[data-view="home"] #projects .pj-all{grid-column:2;grid-row:2}
+  body[data-view="home"] #pjStage{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 
